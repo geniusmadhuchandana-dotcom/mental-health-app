@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Accessibility Audit — Mental Health Games</title>
+  <style>body{font-family:Segoe UI,Arial;margin:18px} pre{white-space:pre-wrap;background:#f3f4f6;padding:12px;border-radius:8px}</style>
+</head>
+<body>
+  <h1>Accessibility Audit</h1>
+  <p>This page runs axe-core on a target page and shows results. To scan your site, open this page, then enter the URL you want to test (must be same-origin or served so the browser allows fetch).</p>
+
+  <label for="target">Target path (relative to this site):</label>
+  <input id="target" type="text" value="/" style="width:60%" />
+  <button id="run">Run audit</button>
+  <div id="status"></div>
+  <h2>Results</h2>
+  <pre id="out">No results yet.</pre>
+
+  <!-- load axe-core from CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/axe-core/4.6.3/axe.min.js"></script>
+  <script>
+    document.getElementById('run').addEventListener('click', async ()=>{
+      const t = document.getElementById('target').value || '/';
+      const status = document.getElementById('status');
+      const out = document.getElementById('out');
+      status.textContent = 'Fetching target...';
+      try{
+        const res = await fetch(t);
+        const html = await res.text();
+        // create an iframe and write content, then run axe inside iframe
+        const iframe = document.createElement('iframe');
+        iframe.style.width='100%'; iframe.style.height='700px';
+        document.body.appendChild(iframe);
+        const idoc = iframe.contentDocument || iframe.contentWindow.document;
+        idoc.open(); idoc.write(html); idoc.close();
+        status.textContent = 'Running axe-core...';
+        // inject axe into iframe
+        const script = idoc.createElement('script');
+        script.src = 'https://cdnjs.cloudflare.com/ajax/libs/axe-core/4.6.3/axe.min.js';
+        script.onload = async ()=>{
+          try{
+            const results = await iframe.contentWindow.axe.run();
+            out.textContent = JSON.stringify(results, null, 2);
+            status.textContent = 'Done';
+          }catch(err){ out.textContent = 'axe error: '+err; status.textContent = 'Error running axe'; }
+        };
+        idoc.head.appendChild(script);
+      }catch(err){ status.textContent = 'Fetch error: '+err; }
+    });
+  </script>
+</body>
+</html>

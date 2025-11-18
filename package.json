@@ -1,0 +1,14 @@
+{
+  "name": "mental-health-games",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "start": "npx http-server ./ -p 8000 -c-1",
+    "dev": "npx http-server ./ -p 8000 -c-1",
+    "test": "echo \"No tests configured\"",
+    "lint": "echo \"No linter configured\""
+  },
+  "devDependencies": {
+    "http-server": "^14.1.1"
+  }
+}

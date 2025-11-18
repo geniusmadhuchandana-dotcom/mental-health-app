@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Humor Quotes - Mental Health Games</title>
+    <link rel="stylesheet" href="../styles.css">
+    <style>
+        .quote-container {
+            max-width: 700px;
+            margin: 2rem auto;
+            padding: 2rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            color: white;
+            min-height: 200px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        .quote-text {
+            font-size: 1.5rem;
+            font-style: italic;
+            margin-bottom: 1rem;
+            line-height: 1.6;
+        }
+
+        .quote-author {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            font-weight: 500;
+        }
+
+        .controls {
+            display: flex;
+            gap: 1rem;
+            margin: 2rem auto;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 0.8rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #f093fb;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #e082ea;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(240, 147, 251, 0.4);
+        }
+
+        .btn-favorite {
+            background: #ffd700;
+            color: #333;
+        }
+
+        .btn-favorite:hover {
+            background: #ffed4e;
+            transform: translateY(-2px);
+        }
+
+        .btn-favorite.active {
+            background: #ff6b6b;
+            color: white;
+        }
+
+        .favorites-section {
+            max-width: 800px;
+            margin: 2rem auto;
+            padding: 2rem;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .favorites-section h2 {
+            color: #667eea;
+            margin-bottom: 1rem;
+        }
+
+        .favorite-item {
+            background: white;
+            padding: 1rem;
+            margin: 0.5rem 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .favorite-quote {
+            flex: 1;
+            font-style: italic;
+            color: #333;
+        }
+
+        .remove-btn {
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        .remove-btn:hover {
+            background: #ff5252;
+        }
+
+        .category-selector {
+            text-align: center;
+            margin: 2rem auto;
+            max-width: 600px;
+        }
+
+        .category-selector select {
+            padding: 0.8rem;
+            font-size: 1rem;
+            border-radius: 8px;
+            border: 2px solid #667eea;
+            background: white;
+            cursor: pointer;
+            width: 100%;
+            max-width: 300px;
+        }
+
+        .emoji {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>😄 Humor Quotes</h1>
+        <p>Laughter is the best medicine!</p>
+    </header>
+
+    <main>
+        <div class="category-selector">
+            <label for="category">Choose Category:</label>
+            <select id="category" onchange="changeCategory()">
+                <option value="all">All Categories</option>
+                <option value="life">Life & Wisdom</option>
+                <option value="work">Work & Career</option>
+                <option value="relationships">Relationships</option>
+                <option value="self">Self-Improvement</option>
+                <option value="random">Random Humor</option>
+            </select>
+        </div>
+
+        <div class="quote-container" id="quoteContainer">
+            <div class="emoji" id="quoteEmoji">😊</div>
+            <div class="quote-text" id="quoteText">Click 'New Quote' to get started!</div>
+            <div class="quote-author" id="quoteAuthor"></div>
+        </div>
+
+        <div class="controls">
+            <button class="btn btn-primary" onclick="getNewQuote()" aria-label="Get new quote">
+                🎲 New Quote
+            </button>
+            <button class="btn btn-secondary" onclick="shareQuote()" aria-label="Share quote">
+                📤 Share
+            </button>
+            <button class="btn btn-favorite" id="favoriteBtn" onclick="toggleFavorite()" aria-label="Add to favorites">
+                ⭐ Favorite
+            </button>
+        </div>
+
+        <div class="favorites-section">
+            <h2>Your Favorite Quotes</h2>
+            <div id="favoritesList"></div>
+        </div>
+
+        <div style="text-align: center; margin: 2rem 0;">
+            <a href="../index.html" class="btn btn-primary">← Back to Home</a>
+        </div>
+    </main>
+
+    <script src="../app.js"></script>
+    <script>
+        const quotes = {
+            life: [
+                { text: "Life is what happens when you're busy making other plans.", author: "John Lennon", emoji: "🎯" },
+                { text: "The secret of life is honesty and fair dealing. If you can fake that, you've got it made.", author: "Groucho Marx", emoji: "😏" },
+                { text: "I intend to live forever. So far, so good.", author: "Steven Wright", emoji: "⏰" },
+                { text: "Age is an issue of mind over matter. If you don't mind, it doesn't matter.", author: "Mark Twain", emoji: "🎂" },
+                { text: "The road to success is dotted with many tempting parking spaces.", author: "Will Rogers", emoji: "🚗" }
+            ],
+            work: [
+                { text: "I choose a lazy person to do a hard job. Because a lazy person will find an easy way to do it.", author: "Bill Gates", emoji: "💼" },
+                { text: "The only place where success comes before work is in the dictionary.", author: "Vidal Sassoon", emoji: "📚" },
+                { text: "I always arrive late at the office, but I make up for it by leaving early.", author: "Charles Lamb", emoji: "⏰" },
+                { text: "Hard work never killed anybody, but why take a chance?", author: "Edgar Bergen", emoji: "😅" },
+                { text: "The trouble with unemployment is that the minute you wake up in the morning, you're on the job.", author: "Slappy White", emoji: "☕" }
+            ],
+            relationships: [
+                { text: "My wife and I were happy for 20 years. Then we met.", author: "Rodney Dangerfield", emoji: "💑" },
+                { text: "Before you marry a person, you should first make them use a computer with slow Internet to see who they really are.", author: "Will Ferrell", emoji: "💻" },
+                { text: "I love being married. It's so great to find that one special person you want to annoy for the rest of your life.", author: "Rita Rudner", emoji: "💕" },
+                { text: "A successful man is one who makes more money than his wife can spend. A successful woman is one who can find such a man.", author: "Lana Turner", emoji: "💰" },
+                { text: "Behind every great man is a woman rolling her eyes.", author: "Jim Carrey", emoji: "🙄" }
+            ],
+            self: [
+                { text: "I'm not lazy, I'm just on energy-saving mode.", author: "Anonymous", emoji: "🔋" },
+                { text: "I'm not arguing, I'm just explaining why I'm right.", author: "Anonymous", emoji: "🗣️" },
+                { text: "I don't need anger management. I need people to stop irritating me.", author: "Anonymous", emoji: "😤" },
+                { text: "Common sense is like deodorant. The people who need it most never use it.", author: "Anonymous", emoji: "🤔" },
+                { text: "I'm not weird, I'm limited edition.", author: "Anonymous", emoji: "🌟" }
+            ],
+            random: [
+                { text: "If at first you don't succeed, then skydiving definitely isn't for you.", author: "Steven Wright", emoji: "🪂" },
+                { text: "I told my wife she was drawing her eyebrows too high. She looked surprised.", author: "Anonymous", emoji: "😲" },
+                { text: "Why do they call it rush hour when nothing moves?", author: "Robin Williams", emoji: "🚦" },
+                { text: "I'm writing a book. I've got the page numbers done.", author: "Steven Wright", emoji: "📖" },
+                { text: "I used to think I was indecisive, but now I'm not so sure.", author: "Anonymous", emoji: "🤷" }
+            ]
+        };
+
+        let currentQuote = null;
+        let currentCategory = 'all';
+        let favorites = [];
+
+        // Load favorites from localStorage
+        function loadFavorites() {
+            const stored = MHStorage.get(MHKeys.HUMOR_FAVORITES);
+            favorites = stored || [];
+            renderFavorites();
+        }
+
+        function saveFavorites() {
+            MHStorage.set(MHKeys.HUMOR_FAVORITES, favorites);
+        }
+
+        function getAllQuotes() {
+            if (currentCategory === 'all') {
+                return Object.values(quotes).flat();
+            }
+            return quotes[currentCategory] || [];
+        }
+
+        function getNewQuote() {
+            const allQuotes = getAllQuotes();
+            currentQuote = allQuotes[Math.floor(Math.random() * allQuotes.length)];
+            
+            document.getElementById('quoteText').textContent = `"${currentQuote.text}"`;
+            document.getElementById('quoteAuthor').textContent = `— ${currentQuote.author}`;
+            document.getElementById('quoteEmoji').textContent = currentQuote.emoji;
+            
+            updateFavoriteButton();
+        }
+
+        function changeCategory() {
+            currentCategory = document.getElementById('category').value;
+            getNewQuote();
+        }
+
+        function toggleFavorite() {
+            if (!currentQuote) return;
+            
+            const index = favorites.findIndex(f => f.text === currentQuote.text);
+            if (index > -1) {
+                favorites.splice(index, 1);
+            } else {
+                favorites.push(currentQuote);
+            }
+            
+            saveFavorites();
+            renderFavorites();
+            updateFavoriteButton();
+        }
+
+        function updateFavoriteButton() {
+            const btn = document.getElementById('favoriteBtn');
+            if (!currentQuote) return;
+            
+            const isFavorite = favorites.some(f => f.text === currentQuote.text);
+            if (isFavorite) {
+                btn.classList.add('active');
+                btn.textContent = '❤️ Favorited';
+            } else {
+                btn.classList.remove('active');
+                btn.textContent = '⭐ Favorite';
+            }
+        }
+
+        function renderFavorites() {
+            const container = document.getElementById('favoritesList');
+            
+            if (favorites.length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: #999;">No favorites yet. Click the favorite button to save quotes!</p>';
+                return;
+            }
+            
+            container.innerHTML = favorites.map((quote, index) => `
+                <div class="favorite-item">
+                    <div class="favorite-quote">
+                        <div style="margin-bottom: 0.5rem;">"${quote.text}"</div>
+                        <div style="font-size: 0.9rem; color: #667eea;">— ${quote.author}</div>
+                    </div>
+                    <button class="remove-btn" onclick="removeFavorite(${index})">Remove</button>
+                </div>
+            `).join('');
+        }
+
+        function removeFavorite(index) {
+            favorites.splice(index, 1);
+            saveFavorites();
+            renderFavorites();
+            updateFavoriteButton();
+        }
+
+        function shareQuote() {
+            if (!currentQuote) return;
+            
+            const shareText = `"${currentQuote.text}" — ${currentQuote.author}`;
+            
+            if (navigator.share) {
+                navigator.share({
+                    title: 'Humor Quote',
+                    text: shareText
+                }).catch(err => console.log('Share cancelled'));
+            } else {
+                // Fallback: copy to clipboard
+                navigator.clipboard.writeText(shareText).then(() => {
+                    alert('Quote copied to clipboard!');
+                }).catch(err => {
+                    alert('Could not copy quote. Please select and copy manually.');
+                });
+            }
+        }
+
+        // Initialize
+        loadFavorites();
+        getNewQuote();
+    </script>
+</body>
+</html>

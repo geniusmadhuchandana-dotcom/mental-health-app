@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>5-4-3-2-1 Grounding - Mental Health Games</title>
+    <link rel="stylesheet" href="../styles.css">
+    <style>
+        .grounding-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .header-info {
+            background: linear-gradient(135deg, #a78bfa 0%, #ec4899 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: 15px;
+            text-align: center;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 30px rgba(167, 139, 250, 0.3);
+        }
+
+        .header-info h2 {
+            margin: 0 0 1rem 0;
+            font-size: 2rem;
+        }
+
+        .header-info p {
+            margin: 0;
+            font-size: 1.1rem;
+            opacity: 0.95;
+        }
+
+        .sense-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 8px 24px rgba(167, 139, 250, 0.15);
+            border-left: 6px solid;
+            transition: all 0.3s ease;
+        }
+
+        .sense-card:hover {
+            transform: translateX(5px);
+            box-shadow: 0 12px 32px rgba(167, 139, 250, 0.25);
+        }
+
+        .sense-card.see { 
+            border-color: #a78bfa;
+            background: linear-gradient(135deg, #f3f0ff 0%, #faf5ff 100%);
+        }
+        .sense-card.touch { 
+            border-color: #ec4899;
+            background: linear-gradient(135deg, #fce7f3 0%, #fef3f9 100%);
+        }
+        .sense-card.hear { 
+            border-color: #fbbf24;
+            background: linear-gradient(135deg, #fef3c7 0%, #fffbeb 100%);
+        }
+        .sense-card.taste { 
+            border-color: #10b981;
+            background: linear-gradient(135deg, #d1fae5 0%, #ecfdf5 100%);
+        }
+        .sense-card.smell { 
+            border-color: #3b82f6;
+            background: linear-gradient(135deg, #dbeafe 0%, #eff6ff 100%);
+        }
+
+        .sense-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .sense-icon {
+            font-size: 3rem;
+            line-height: 1;
+        }
+
+        .sense-title {
+            flex: 1;
+        }
+
+        .sense-title h3 {
+            margin: 0 0 0.3rem 0;
+            font-size: 1.5rem;
+            color: #1e293b;
+        }
+
+        .sense-title .count {
+            font-size: 0.9rem;
+            color: #64748b;
+            font-weight: normal;
+        }
+
+        .input-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+        }
+
+        .input-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .input-number {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .input-item input {
+            flex: 1;
+            padding: 0.8rem 1rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .input-item input:focus {
+            outline: none;
+            border-color: #a78bfa;
+            box-shadow: 0 0 0 3px rgba(167, 139, 250, 0.1);
+        }
+
+        .input-item input::placeholder {
+            color: #94a3b8;
+        }
+
+        .checkmark {
+            font-size: 1.5rem;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .input-item.filled .checkmark {
+            opacity: 1;
+        }
+
+        .progress-bar {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 15px;
+            margin-bottom: 2rem;
+            box-shadow: 0 8px 24px rgba(167, 139, 250, 0.15);
+        }
+
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #1e293b;
+        }
+
+        .progress-track {
+            height: 12px;
+            background: #e2e8f0;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #a78bfa, #ec4899, #f59e0b);
+            border-radius: 10px;
+            transition: width 0.3s ease;
+            width: 0%;
+        }
+
+        .controls {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 2rem 0;
+        }
+
+        .btn {
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #a78bfa 0%, #ec4899 100%);
+            color: white;
+            box-shadow: 0 4px 12px rgba(167, 139, 250, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(167, 139, 250, 0.4);
+        }
+
+        .completion-message {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: 15px;
+            text-align: center;
+            margin-top: 2rem;
+            display: none;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .completion-message.show {
+            display: block;
+        }
+
+        .completion-message h3 {
+            margin: 0 0 1rem 0;
+            font-size: 1.8rem;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .tutorial-modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.8); overflow-y: auto; }
+        .tutorial-modal.show { display: flex; align-items: center; justify-content: center; padding: 2rem; }
+        .tutorial-content { background: white; padding: 2rem; border-radius: 15px; max-width: 700px; width: 100%; max-height: 90vh; overflow-y: auto; position: relative; box-shadow: 0 10px 50px rgba(0,0,0,0.5); }
+        .close-tutorial { position: absolute; right: 1rem; top: 1rem; font-size: 2rem; cursor: pointer; color: #999; }
+        .tutorial-step { margin: 1.5rem 0; padding: 1rem; background: #f8f9fa; border-radius: 8px; border-left: 4px solid #a78bfa; }
+        .step-number { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; background: linear-gradient(135deg, #a78bfa 0%, #ec4899 100%); color: white; border-radius: 50%; font-weight: bold; margin-right: 0.5rem; }
+        .benefit-box { background: linear-gradient(135deg, #a78bfa 0%, #ec4899 100%); color: white; padding: 1.5rem; border-radius: 10px; margin: 1.5rem 0; }
+        .quick-guide { background: #fff9c4; border-left: 4px solid #ffd600; padding: 1rem; border-radius: 5px; margin: 1rem 0; }
+        .quick-guide h4 { color: #f57c00; margin-top: 0; }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>🌿 5-4-3-2-1 Grounding Exercise</h1>
+        <p>A mindfulness technique to calm anxiety and stay present</p>
+    </header>
+
+    <main>
+        <div class="grounding-container">
+            <div class="quick-guide">
+                <h4>⚡ Quick Start</h4>
+                <p><strong>This calming exercise helps you:</strong> Focus on the present moment by engaging all 5 senses. Take your time and breathe deeply as you complete each section. <a href="#" onclick="showTutorial(); return false;" style="color: #a78bfa; font-weight: bold;">Learn More →</a></p>
+            </div>
+
+            <div class="header-info">
+                <h2>🧘‍♀️ Ground Yourself</h2>
+                <p>Use your senses to anchor yourself in the present moment</p>
+            </div>
+
+            <div class="progress-bar">
+                <div class="progress-label">
+                    <span>Your Progress</span>
+                    <span id="progressText">0 / 15 completed</span>
+                </div>
+                <div class="progress-track">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+            </div>
+
+            <!-- 5 Things to See -->
+            <div class="sense-card see">
+                <div class="sense-header">
+                    <div class="sense-icon">👁️</div>
+                    <div class="sense-title">
+                        <h3>5 Things You Can See</h3>
+                        <p class="count">Look around and notice details</p>
+                    </div>
+                </div>
+                <div class="input-list" id="seeList"></div>
+            </div>
+
+            <!-- 4 Things to Touch -->
+            <div class="sense-card touch">
+                <div class="sense-header">
+                    <div class="sense-icon">✋</div>
+                    <div class="sense-title">
+                        <h3>4 Things You Can Touch</h3>
+                        <p class="count">Notice textures and sensations</p>
+                    </div>
+                </div>
+                <div class="input-list" id="touchList"></div>
+            </div>
+
+            <!-- 3 Things to Hear -->
+            <div class="sense-card hear">
+                <div class="sense-header">
+                    <div class="sense-icon">👂</div>
+                    <div class="sense-title">
+                        <h3>3 Things You Can Hear</h3>
+                        <p class="count">Listen to sounds near and far</p>
+                    </div>
+                </div>
+                <div class="input-list" id="hearList"></div>
+            </div>
+
+            <!-- 2 Things to Smell -->
+            <div class="sense-card smell">
+                <div class="sense-header">
+                    <div class="sense-icon">👃</div>
+                    <div class="sense-title">
+                        <h3>2 Things You Can Smell</h3>
+                        <p class="count">Notice scents in the air</p>
+                    </div>
+                </div>
+                <div class="input-list" id="smellList"></div>
+            </div>
+
+            <!-- 1 Thing to Taste -->
+            <div class="sense-card taste">
+                <div class="sense-header">
+                    <div class="sense-icon">👅</div>
+                    <div class="sense-title">
+                        <h3>1 Thing You Can Taste</h3>
+                        <p class="count">What flavor do you notice?</p>
+                    </div>
+                </div>
+                <div class="input-list" id="tasteList"></div>
+            </div>
+
+            <div class="completion-message" id="completionMessage">
+                <h3>🎉 Excellent Work!</h3>
+                <p>You've completed the grounding exercise. Take a deep breath and notice how you feel now.</p>
+            </div>
+
+            <div class="controls">
+                <button class="btn btn-primary" onclick="resetExercise()">🔄 Start Over</button>
+                <button class="btn btn-primary" onclick="showTutorial()">❓ How to Use</button>
+                <a href="../index.html" class="btn btn-primary">← Back to Home</a>
+            </div>
+        </div>
+    </main>
+
+    <!-- Tutorial Modal -->
+    <div class="tutorial-modal" id="tutorialModal">
+        <div class="tutorial-content">
+            <span class="close-tutorial" onclick="closeTutorial()">×</span>
+            <h2>🌿 5-4-3-2-1 Grounding Technique</h2>
+            
+            <div class="tutorial-step">
+                <h3>🎯 Purpose</h3>
+                <p>This mindfulness exercise helps you <strong>calm anxiety, reduce stress, and stay present</strong> by engaging all five senses. It's perfect for moments of overwhelm, panic, or when you need to center yourself.</p>
+            </div>
+
+            <div class="tutorial-step">
+                <h3><span class="step-number">1</span> How It Works</h3>
+                <p>The exercise counts down from 5 to 1, having you identify things you can perceive with each sense. This shifts your focus from anxious thoughts to your immediate environment.</p>
+            </div>
+
+            <div class="tutorial-step">
+                <h3><span class="step-number">2</span> Step-by-Step</h3>
+                <p><strong>👁️ See (5):</strong> Look around and name 5 things you can see (a clock, your hands, a color, etc.)</p>
+                <p><strong>✋ Touch (4):</strong> Notice 4 things you can physically feel (your feet on the floor, your shirt, the chair, etc.)</p>
+                <p><strong>👂 Hear (3):</strong> Identify 3 sounds you can hear (birds, traffic, your breathing, etc.)</p>
+                <p><strong>👃 Smell (2):</strong> Notice 2 things you can smell (coffee, fresh air, soap, etc.)</p>
+                <p><strong>👅 Taste (1):</strong> Acknowledge 1 thing you can taste (gum, water, or just your mouth)</p>
+            </div>
+
+            <div class="tutorial-step">
+                <h3><span class="step-number">3</span> Tips for Success</h3>
+                <p><strong>Take Your Time:</strong> Don't rush - this isn't a race</p>
+                <p><strong>Be Specific:</strong> Instead of "wall," try "beige wall with a small crack"</p>
+                <p><strong>Use All Senses:</strong> Even if it's subtle, try to engage each sense</p>
+                <p><strong>Breathe:</strong> Take slow, deep breaths throughout</p>
+                <p><strong>No Wrong Answers:</strong> Whatever you perceive is valid</p>
+            </div>
+
+            <div class="benefit-box">
+                <h4>🧠 Mental Health Benefits</h4>
+                <p><strong>✓ Reduces Anxiety:</strong> Interrupts anxious thought patterns</p>
+                <p><strong>✓ Grounds You:</strong> Brings you back to the present moment</p>
+                <p><strong>✓ Calms Panic:</strong> Helps during panic attacks or high stress</p>
+                <p><strong>✓ Increases Awareness:</strong> Strengthens mindfulness skills</p>
+                <p><strong>✓ Portable Tool:</strong> Can be done anywhere, anytime</p>
+                <p><strong>✓ No Equipment:</strong> Just you and your senses</p>
+            </div>
+
+            <div class="tutorial-step">
+                <h3><span class="step-number">4</span> When to Use</h3>
+                <p>• Feeling anxious or overwhelmed</p>
+                <p>• During or after a panic attack</p>
+                <p>• Before a stressful event</p>
+                <p>• When ruminating or overthinking</p>
+                <p>• To transition between activities</p>
+                <p>• As a daily mindfulness practice</p>
+            </div>
+
+            <button class="btn btn-primary" onclick="closeTutorial()" style="margin-top: 1rem; width: 100%;">Got it! Let's Begin</button>
+        </div>
+    </div>
+
+    <script src="../app.js"></script>
+    <script>
+        function showTutorial() {
+            document.getElementById('tutorialModal').classList.add('show');
+        }
+
+        function closeTutorial() {
+            document.getElementById('tutorialModal').classList.remove('show');
+        }
+
+        const senses = [
+            { id: 'seeList', count: 5, placeholder: 'e.g., A blue pen on my desk' },
+            { id: 'touchList', count: 4, placeholder: 'e.g., The smooth surface of my phone' },
+            { id: 'hearList', count: 3, placeholder: 'e.g., Birds chirping outside' },
+            { id: 'smellList', count: 2, placeholder: 'e.g., Fresh coffee brewing' },
+            { id: 'tasteList', count: 1, placeholder: 'e.g., Mint from my toothpaste' }
+        ];
+
+        let totalInputs = 15;
+        let filledInputs = 0;
+
+        function createInputs() {
+            senses.forEach(sense => {
+                const container = document.getElementById(sense.id);
+                container.innerHTML = '';
+
+                for (let i = 1; i <= sense.count; i++) {
+                    const inputItem = document.createElement('div');
+                    inputItem.className = 'input-item';
+                    
+                    inputItem.innerHTML = `
+                        <div class="input-number">${i}</div>
+                        <input 
+                            type="text" 
+                            placeholder="${sense.placeholder}" 
+                            oninput="checkInput(this)"
+                            data-sense="${sense.id}"
+                        >
+                        <span class="checkmark">✓</span>
+                    `;
+                    
+                    container.appendChild(inputItem);
+                }
+            });
+        }
+
+        function checkInput(input) {
+            const item = input.parentElement;
+            const wasFilled = item.classList.contains('filled');
+            
+            if (input.value.trim() !== '') {
+                if (!wasFilled) {
+                    item.classList.add('filled');
+                    filledInputs++;
+                }
+            } else {
+                if (wasFilled) {
+                    item.classList.remove('filled');
+                    filledInputs--;
+                }
+            }
+            
+            updateProgress();
+        }
+
+        function updateProgress() {
+            const percentage = (filledInputs / totalInputs) * 100;
+            document.getElementById('progressFill').style.width = percentage + '%';
+            document.getElementById('progressText').textContent = `${filledInputs} / ${totalInputs} completed`;
+            
+            if (filledInputs === totalInputs) {
+                document.getElementById('completionMessage').classList.add('show');
+                playCompletionSound();
+            } else {
+                document.getElementById('completionMessage').classList.remove('show');
+            }
+        }
+
+        function resetExercise() {
+            document.querySelectorAll('input').forEach(input => {
+                input.value = '';
+                input.parentElement.classList.remove('filled');
+            });
+            filledInputs = 0;
+            updateProgress();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function playCompletionSound() {
+            try {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                
+                [523.25, 659.25, 783.99].forEach((freq, i) => {
+                    const oscillator = audioContext.createOscillator();
+                    const gainNode = audioContext.createGain();
+                    
+                    oscillator.connect(gainNode);
+                    gainNode.connect(audioContext.destination);
+                    
+                    oscillator.frequency.value = freq;
+                    oscillator.type = 'sine';
+                    
+                    const startTime = audioContext.currentTime + (i * 0.15);
+                    gainNode.gain.setValueAtTime(0.1, startTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, startTime + 0.3);
+                    
+                    oscillator.start(startTime);
+                    oscillator.stop(startTime + 0.3);
+                });
+            } catch (e) {
+                // Silently fail if audio not supported
+            }
+        }
+
+        // Initialize
+        createInputs();
+    </script>
+</body>
+</html>

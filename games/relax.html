@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Progressive Relaxation — Mental Health Games</title>
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+  <main class="container game-root small">
+    <h1>Progressive Muscle Relaxation</h1>
+    <p>Follow along to tense and release muscle groups. This helps reduce physical tension and stress.</p>
+
+    <div id="instruction" style="font-size:1.2rem;text-align:center;margin:24px 0;min-height:80px;color:var(--muted)">
+      Click Start to begin
+    </div>
+
+    <div style="display:flex;gap:8px;justify-content:center">
+      <button id="start" class="btn">Start</button>
+      <button id="stop" class="btn">Stop</button>
+      <a class="btn" href="../index.html">Home</a>
+    </div>
+  </main>
+
+  <script>
+    const steps = [
+      {text:'Take a deep breath and settle in', duration:3},
+      {text:'Tense your hands - make fists', duration:5},
+      {text:'Release and relax your hands', duration:5},
+      {text:'Tense your arms - curl biceps', duration:5},
+      {text:'Release and relax your arms', duration:5},
+      {text:'Tense your shoulders - shrug up', duration:5},
+      {text:'Release and relax your shoulders', duration:5},
+      {text:'Tense your face - scrunch tight', duration:5},
+      {text:'Release and relax your face', duration:5},
+      {text:'Tense your stomach - pull in', duration:5},
+      {text:'Release and relax your stomach', duration:5},
+      {text:'Tense your legs - straighten and flex', duration:5},
+      {text:'Release and relax your legs', duration:5},
+      {text:'Take a final deep breath', duration:5},
+      {text:'Notice how relaxed you feel', duration:4}
+    ];
+
+    let running = false;
+    let currentStep = 0;
+
+    async function runSequence(){
+      running = true;
+      currentStep = 0;
+      const instr = document.getElementById('instruction');
+      for(let i=0; i<steps.length && running; i++){
+        currentStep = i;
+        instr.textContent = steps[i].text;
+        await new Promise(resolve=>setTimeout(resolve, steps[i].duration*1000));
+      }
+      if(running){
+        instr.textContent = 'Complete! Take a moment to rest.';
+        running = false;
+      }
+    }
+
+    document.getElementById('start').addEventListener('click',()=>{
+      if(running) return;
+      runSequence();
+    });
+
+    document.getElementById('stop').addEventListener('click',()=>{
+      running = false;
+      document.getElementById('instruction').textContent = 'Stopped. Click Start when ready.';
+    });
+  </script>
+</body>
+</html>

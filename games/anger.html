@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Anger Management — Mental Health Games</title>
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+  <main class="container game-root small">
+    <h1>Anger Management Techniques</h1>
+    <p>When you feel anger rising, these evidence-based techniques can help you cool down and respond thoughtfully instead of reactively.</p>
+
+    <div style="margin:20px 0">
+      <label for="technique-select" style="display:block;margin-bottom:8px;font-weight:600">Choose a technique:</label>
+      <select id="technique-select" style="width:100%;padding:10px;border-radius:8px;border:1px solid #cbd5e1">
+        <option value="countdown">The Countdown Technique</option>
+        <option value="stop">STOP Method</option>
+        <option value="physical">Physical Release</option>
+        <option value="reframe">Cognitive Reframing</option>
+        <option value="timeout">Strategic Timeout</option>
+      </select>
+    </div>
+
+    <div id="technique-content" style="background:#f8fafc;padding:20px;border-radius:12px;margin:16px 0;min-height:200px"></div>
+
+    <div id="anger-meter-container" style="margin:20px 0;display:none">
+      <h3>Your anger level:</h3>
+      <div style="display:flex;gap:8px;margin:12px 0">
+        <button class="anger-btn" data-level="5">😡 Furious</button>
+        <button class="anger-btn" data-level="4">😠 Very angry</button>
+        <button class="anger-btn" data-level="3">😤 Frustrated</button>
+        <button class="anger-btn" data-level="2">😐 Irritated</button>
+        <button class="anger-btn" data-level="1">😌 Calm</button>
+      </div>
+      <div id="anger-feedback" style="margin-top:12px;padding:12px;background:#e0f2fe;border-radius:8px;display:none"></div>
+    </div>
+
+    <div style="margin-top:20px">
+      <button id="log-practice" class="btn">Log Practice Session</button>
+      <a class="btn" href="../index.html">Home</a>
+    </div>
+
+    <h3 style="margin-top:24px">Practice History</h3>
+    <div id="history"></div>
+  </main>
+
+  <script>
+    const techniques = {
+      countdown: {
+        title: "The Countdown Technique",
+        steps: [
+          "Stop what you're doing immediately",
+          "Count slowly backwards from 10 to 1",
+          "With each number, take a deep breath",
+          "Notice how your body feels with each count",
+          "When you reach 1, reassess the situation",
+          "Ask: Is this worth my energy?"
+        ],
+        duration: 60,
+        instructions: "This technique interrupts the anger response by engaging your prefrontal cortex (thinking brain) instead of your amygdala (emotion brain)."
+      },
+      stop: {
+        title: "STOP Method",
+        steps: [
+          "S - Stop: Freeze your body and thoughts",
+          "T - Take a breath: Deep inhale through nose, slow exhale",
+          "O - Observe: What am I feeling? What triggered this?",
+          "P - Proceed: Choose a thoughtful response, not a reaction"
+        ],
+        duration: 30,
+        instructions: "STOP creates a pause between trigger and response, giving you choice in how you react."
+      },
+      physical: {
+        title: "Physical Release Technique",
+        steps: [
+          "Squeeze a stress ball or pillow as hard as you can for 10 seconds",
+          "Release and notice the tension leaving",
+          "Do 10 quick jumping jacks or run in place",
+          "Tense then relax each muscle group",
+          "Shake out your hands and arms vigorously",
+          "Take 3 slow, deep breaths"
+        ],
+        duration: 90,
+        instructions: "Physical movement helps discharge the adrenaline and cortisol flooding your system during anger."
+      },
+      reframe: {
+        title: "Cognitive Reframing",
+        steps: [
+          "Identify the anger-triggering thought (e.g., 'They disrespected me')",
+          "Ask: What else could this mean?",
+          "Consider: Could there be a misunderstanding?",
+          "Reframe: 'Maybe they're having a bad day too'",
+          "Challenge: Is my anger helping me right now?",
+          "Choose: What response aligns with my values?"
+        ],
+        duration: 120,
+        instructions: "This technique challenges automatic negative thoughts and helps you see situations from multiple perspectives."
+      },
+      timeout: {
+        title: "Strategic Timeout",
+        steps: [
+          "Recognize: 'I'm too angry to handle this well right now'",
+          "Communicate: 'I need a break. Let's talk in 20 minutes'",
+          "Leave the situation physically if possible",
+          "Do something calming: walk, listen to music, breathe",
+          "Set a specific time to return to the issue",
+          "Return only when you feel calmer and ready"
+        ],
+        duration: 1200,
+        instructions: "Taking a timeout prevents saying/doing things you'll regret and gives your nervous system time to calm."
+      }
+    };
+
+    const KEY = 'mh_anger_v1';
+    let selectedTechnique = 'countdown';
+    let practiceTimer = null;
+
+    function load(){ 
+      try{ return (window.MHStorage && window.MHStorage.get(KEY, [])) || []; }catch(e){ return []; } 
+    }
+    function saveList(list){ 
+      if(window.MHStorage){ window.MHStorage.set(KEY, list); }
+      else { localStorage.setItem(KEY, JSON.stringify(list)); }
+    }
+
+    function renderTechnique(techId) {
+      const tech = techniques[techId];
+      const container = document.getElementById('technique-content');
+      
+      let html = `
+        <h2>${tech.title}</h2>
+        <p style="color:#64748b;margin:8px 0 16px">${tech.instructions}</p>
+        <h3>Steps:</h3>
+        <ol style="line-height:1.8">
+          ${tech.steps.map(step => `<li>${step}</li>`).join('')}
+        </ol>
+        <div style="margin-top:16px;padding:12px;background:#fef3c7;border-left:3px solid #f59e0b;border-radius:6px">
+          <strong>⏱️ Duration:</strong> ~${tech.duration < 60 ? tech.duration + ' seconds' : Math.floor(tech.duration/60) + ' minutes'}
+        </div>
+        <button id="start-timer" class="btn" style="margin-top:16px;width:100%">Start Guided Practice</button>
+      `;
+      
+      container.innerHTML = html;
+      
+      document.getElementById('start-timer').addEventListener('click', () => startGuidedPractice(techId));
+    }
+
+    function startGuidedPractice(techId) {
+      const tech = techniques[techId];
+      const container = document.getElementById('technique-content');
+      
+      let currentStep = 0;
+      const stepDuration = Math.floor(tech.duration / tech.steps.length);
+      
+      function showStep() {
+        if (currentStep >= tech.steps.length) {
+          container.innerHTML = `
+            <h2>✓ Practice Complete!</h2>
+            <p style="font-size:1.1rem;margin:16px 0">How do you feel now?</p>
+          `;
+          document.getElementById('anger-meter-container').style.display = 'block';
+          return;
+        }
+        
+        container.innerHTML = `
+          <h2>${tech.title}</h2>
+          <div style="text-align:center;padding:40px 20px">
+            <div style="font-size:3rem;margin-bottom:16px">${currentStep + 1}/${tech.steps.length}</div>
+            <h3 style="font-size:1.3rem;line-height:1.6">${tech.steps[currentStep]}</h3>
+            <div style="margin-top:24px;color:#64748b">Next step in ${stepDuration} seconds...</div>
+          </div>
+          <button id="skip-step" class="btn">Skip to Next Step</button>
+        `;
+        
+        document.getElementById('skip-step').addEventListener('click', () => {
+          clearTimeout(practiceTimer);
+          currentStep++;
+          showStep();
+        });
+        
+        practiceTimer = setTimeout(() => {
+          currentStep++;
+          showStep();
+        }, stepDuration * 1000);
+      }
+      
+      showStep();
+    }
+
+    document.querySelectorAll('.anger-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const level = parseInt(btn.dataset.level);
+        const feedback = document.getElementById('anger-feedback');
+        feedback.style.display = 'block';
+        
+        if (level <= 2) {
+          feedback.innerHTML = `<strong>Great progress!</strong> You've successfully managed your anger. Consider logging this practice session to track your progress.`;
+          feedback.style.background = '#d1fae5';
+        } else {
+          feedback.innerHTML = `<strong>It's okay.</strong> Anger takes time to process. Would you like to try another technique or continue practicing this one?`;
+          feedback.style.background = '#fef3c7';
+        }
+      });
+    });
+
+    document.getElementById('technique-select').addEventListener('change', (e) => {
+      selectedTechnique = e.target.value;
+      renderTechnique(selectedTechnique);
+      document.getElementById('anger-meter-container').style.display = 'none';
+    });
+
+    document.getElementById('log-practice').addEventListener('click', () => {
+      const list = load();
+      list.push({
+        t: Date.now(),
+        technique: selectedTechnique,
+        title: techniques[selectedTechnique].title
+      });
+      saveList(list);
+      renderHistory();
+      alert('Practice session logged!');
+    });
+
+    function renderHistory() {
+      const list = load();
+      const container = document.getElementById('history');
+      container.innerHTML = '';
+      
+      if (list.length === 0) {
+        container.textContent = 'No practice sessions yet. Start practicing to build your anger management skills!';
+        return;
+      }
+      
+      list.slice().reverse().forEach(entry => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.style.marginBottom = '8px';
+        card.innerHTML = `
+          <strong>${entry.title}</strong><br>
+          <span style="color:#64748b;font-size:0.85rem">${new Date(entry.t).toLocaleString()}</span>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    renderTechnique(selectedTechnique);
+    renderHistory();
+  </script>
+</body>
+</html>

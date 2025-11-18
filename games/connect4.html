@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Connect Four - Mental Health Games</title>
+    <link rel="stylesheet" href="../styles.css">
+    <style>
+        .game-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .board {
+            display: inline-grid;
+            grid-template-columns: repeat(7, 70px);
+            grid-template-rows: repeat(6, 70px);
+            gap: 5px;
+            background: #0066cc;
+            padding: 10px;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            margin: 2rem auto;
+        }
+
+        .cell {
+            width: 70px;
+            height: 70px;
+            background: white;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .cell:hover {
+            background: #f0f0f0;
+        }
+
+        .cell.red {
+            background: radial-gradient(circle, #ff4444 0%, #cc0000 100%);
+            box-shadow: inset 0 -3px 10px rgba(0,0,0,0.3);
+        }
+
+        .cell.yellow {
+            background: radial-gradient(circle, #ffdd44 0%, #ffaa00 100%);
+            box-shadow: inset 0 -3px 10px rgba(0,0,0,0.3);
+        }
+
+        .cell.winning {
+            animation: pulse 0.5s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .column-selector {
+            display: grid;
+            grid-template-columns: repeat(7, 70px);
+            gap: 5px;
+            margin: 0 auto;
+            width: fit-content;
+            margin-bottom: 1rem;
+        }
+
+        .column-btn {
+            width: 70px;
+            height: 40px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .column-btn:hover:not(:disabled) {
+            background: #5568d3;
+            transform: translateY(-3px);
+        }
+
+        .column-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .tutorial-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .tutorial-modal.show {
+            display: flex;
+        }
+
+        .tutorial-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 20px;
+            max-width: 700px;
+            max-height: 85vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+        }
+
+        .tutorial-content h2 {
+            color: #667eea;
+            margin-bottom: 1rem;
+        }
+
+        .tutorial-step {
+            background: #f8f9fa;
+            padding: 1.5rem;
+            margin: 1rem 0;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .tutorial-step h3 {
+            color: #667eea;
+            margin-bottom: 0.5rem;
+            font-size: 1.2rem;
+        }
+
+        .tutorial-step .step-number {
+            display: inline-block;
+            width: 30px;
+            height: 30px;
+            background: #667eea;
+            color: white;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 30px;
+            margin-right: 0.5rem;
+            font-weight: bold;
+        }
+
+        .close-tutorial {
+            float: right;
+            font-size: 2rem;
+            cursor: pointer;
+            color: #999;
+        }
+
+        .close-tutorial:hover {
+            color: #333;
+        }
+
+        .color-demo {
+            display: flex;
+            gap: 1rem;
+            margin: 1rem 0;
+            align-items: center;
+        }
+
+        .demo-disc {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 2px solid #333;
+        }
+
+        .demo-disc.red {
+            background: radial-gradient(circle, #ff4444 0%, #cc0000 100%);
+        }
+
+        .demo-disc.yellow {
+            background: radial-gradient(circle, #ffdd44 0%, #ffaa00 100%);
+        }
+
+        .benefit-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1rem;
+            border-radius: 10px;
+            margin: 1rem 0;
+        }
+
+        .benefit-box h4 {
+            margin-bottom: 0.5rem;
+        }
+
+        .quick-guide {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            padding: 1rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+        }
+
+        .quick-guide h3 {
+            color: #856404;
+            margin-bottom: 0.5rem;
+        }
+
+        .status {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #667eea;
+            margin: 1rem 0;
+            min-height: 40px;
+        }
+
+        .current-player {
+            display: inline-block;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            vertical-align: middle;
+            margin: 0 10px;
+        }
+
+        .current-player.red {
+            background: radial-gradient(circle, #ff4444 0%, #cc0000 100%);
+        }
+
+        .current-player.yellow {
+            background: radial-gradient(circle, #ffdd44 0%, #ffaa00 100%);
+        }
+
+        .controls {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 2rem 0;
+        }
+
+        .btn {
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+
+        .message-box {
+            background: #d4edda;
+            border-left: 4px solid #28a745;
+            padding: 1rem;
+            border-radius: 5px;
+            margin: 1rem auto;
+            max-width: 500px;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .message-box.draw {
+            background: #fff3cd;
+            border-color: #ffc107;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .mode-selector {
+            margin: 1rem 0;
+        }
+
+        .mode-selector button {
+            padding: 0.8rem 1.5rem;
+            margin: 0 0.5rem;
+            border: 2px solid #667eea;
+            background: white;
+            color: #667eea;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .mode-selector button.active {
+            background: #667eea;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>⚫🔴 Connect Four</h1>
+        <p>Connect four discs in a row to win!</p>
+    </header>
+
+    <main>
+        <div class="game-container">
+            <div class="quick-guide">
+                <h3>⚡ Quick Start</h3>
+                <p><strong>1.</strong> Choose your mode (vs AI or 2-Player)</p>
+                <p><strong>2.</strong> Click a column number to drop your disc</p>
+                <p><strong>3.</strong> Get 4 in a row to win!</p>
+                <p style="margin-top: 0.5rem;">💡 <strong>New to the game?</strong> Click "How to Play" for full tutorial!</p>
+            </div>
+
+            <div class="mode-selector">
+                <button class="active" onclick="setMode('2player')">2 Player</button>
+                <button onclick="setMode('ai')">vs Computer</button>
+            </div>
+
+            <div class="status">
+                Current Player: <span class="current-player red"></span>
+                <span id="playerName">Red</span>
+            </div>
+
+            <div class="column-selector" id="columnSelector"></div>
+
+            <div class="board" id="board"></div>
+
+            <div class="message-box hidden" id="winMessage"></div>
+
+            <div class="controls">
+                <button class="btn btn-primary" onclick="resetGame()">🔄 New Game</button>
+                <button class="btn btn-primary" onclick="showTutorial()">❓ How to Play</button>
+                <a href="../index.html" class="btn btn-primary">← Back to Home</a>
+            </div>
+        </div>
+    </main>
+
+    <!-- Tutorial Modal -->
+    <div class="tutorial-modal" id="tutorialModal">
+        <div class="tutorial-content">
+            <span class="close-tutorial" onclick="closeTutorial()">×</span>
+            <h2>📚 How to Play Connect Four</h2>
+            
+            <div class="tutorial-step">
+                <h3>🎯 Objective</h3>
+                <p>Be the first player to connect four of your colored discs in a row - horizontally, vertically, or diagonally!</p>
+                <div class="color-demo">
+                    <div class="demo-disc red"></div>
+                    <span><strong>Red Player</strong> - Goes first</span>
+                </div>
+                <div class="color-demo">
+                    <div class="demo-disc yellow"></div>
+                    <span><strong>Yellow Player</strong> - Goes second</span>
+                </div>
+            </div>
+
+            <div class="tutorial-step">
+                <h3><span class="step-number">1</span> Choose Game Mode</h3>
+                <p><strong>2-Player Mode:</strong> Play against a friend on the same device</p>
+                <p><strong>vs Computer:</strong> Challenge the AI opponent</p>
+            </div>
+
+            <div class="tutorial-step">
+                <h3><span class="step-number">2</span> Drop Your Disc</h3>
+                <p>• Click on a column number (1-7) at the top</p>
+                <p>• Your disc will drop to the lowest available position</p>
+                <p>• You cannot drop in a full column</p>
+            </div>
+
+            <div class="tutorial-step">
+                <h3><span class="step-number">3</span> Take Turns</h3>
+                <p>• Red player always goes first</p>
+                <p>• Players alternate turns</p>
+                <p>• Current player is shown at the top</p>
+            </div>
+
+            <div class="tutorial-step">
+                <h3><span class="step-number">4</span> Win the Game</h3>
+                <p>Connect <strong>4 discs in a row</strong> in any direction:</p>
+                <p>➡️ <strong>Horizontal:</strong> Four across the row</p>
+                <p>⬇️ <strong>Vertical:</strong> Four down the column</p>
+                <p>↘️ <strong>Diagonal:</strong> Four in a diagonal line</p>
+                <p style="margin-top: 0.5rem;">If all 42 spaces fill up with no winner, the game is a <strong>draw</strong>!</p>
+            </div>
+
+            <div class="tutorial-step">
+                <h3>💡 Winning Strategies</h3>
+                <p><strong>Control the Center:</strong> The middle column offers the most winning opportunities</p>
+                <p><strong>Build Threats:</strong> Create multiple ways to win at once</p>
+                <p><strong>Block Opponent:</strong> Watch for their three-in-a-row and block them!</p>
+                <p><strong>Think Vertically:</strong> Vertical wins are easier than horizontal</p>
+                <p><strong>Setup Traps:</strong> Force your opponent into helping you win</p>
+            </div>
+
+            <div class="benefit-box">
+                <h4>🧠 Brain Benefits</h4>
+                <p><strong>✓ Strategic Thinking:</strong> Plan moves ahead</p>
+                <p><strong>✓ Pattern Recognition:</strong> Spot winning combinations</p>
+                <p><strong>✓ Spatial Reasoning:</strong> Visualize 3D space</p>
+                <p><strong>✓ Decision Making:</strong> Choose best moves under pressure</p>
+                <p><strong>✓ Focus & Concentration:</strong> Stay aware of board state</p>
+            </div>
+
+            <button class="btn btn-primary" onclick="closeTutorial()" style="margin-top: 1rem; width: 100%;">Got it! Let's Play</button>
+        </div>
+    </div>
+
+    <script src="../app.js"></script>
+    <script>
+        function showTutorial() {
+            document.getElementById('tutorialModal').classList.add('show');
+        }
+
+        function closeTutorial() {
+            document.getElementById('tutorialModal').classList.remove('show');
+        }
+
+        const ROWS = 6;
+        const COLS = 7;
+        let board = [];
+        let currentPlayer = 'red';
+        let gameOver = false;
+        let mode = '2player';
+
+        function initBoard() {
+            board = Array(ROWS).fill().map(() => Array(COLS).fill(null));
+            currentPlayer = 'red';
+            gameOver = false;
+            renderBoard();
+            renderColumnSelector();
+            updateStatus();
+            document.getElementById('winMessage').classList.add('hidden');
+        }
+
+        function renderBoard() {
+            const boardElement = document.getElementById('board');
+            boardElement.innerHTML = '';
+
+            for (let row = 0; row < ROWS; row++) {
+                for (let col = 0; col < COLS; col++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'cell';
+                    if (board[row][col]) {
+                        cell.classList.add(board[row][col]);
+                    }
+                    cell.dataset.row = row;
+                    cell.dataset.col = col;
+                    boardElement.appendChild(cell);
+                }
+            }
+        }
+
+        function renderColumnSelector() {
+            const selector = document.getElementById('columnSelector');
+            selector.innerHTML = '';
+
+            for (let col = 0; col < COLS; col++) {
+                const btn = document.createElement('button');
+                btn.className = 'column-btn';
+                btn.textContent = '↓';
+                btn.onclick = () => dropDisc(col);
+                btn.disabled = gameOver || board[0][col] !== null;
+                selector.appendChild(btn);
+            }
+        }
+
+        function dropDisc(col) {
+            if (gameOver || board[0][col] !== null) return;
+
+            // Find lowest empty row
+            let row = -1;
+            for (let r = ROWS - 1; r >= 0; r--) {
+                if (board[r][col] === null) {
+                    row = r;
+                    break;
+                }
+            }
+
+            if (row === -1) return;
+
+            board[row][col] = currentPlayer;
+            renderBoard();
+
+            if (checkWin(row, col)) {
+                gameOver = true;
+                highlightWinningCells();
+                showWinMessage(`${currentPlayer.toUpperCase()} wins! 🎉`);
+            } else if (isBoardFull()) {
+                gameOver = true;
+                showWinMessage("It's a draw! 🤝", true);
+            } else {
+                currentPlayer = currentPlayer === 'red' ? 'yellow' : 'red';
+                updateStatus();
+                
+                if (mode === 'ai' && currentPlayer === 'yellow' && !gameOver) {
+                    setTimeout(aiMove, 500);
+                }
+            }
+
+            renderColumnSelector();
+        }
+
+        function checkWin(row, col) {
+            const directions = [
+                [[0, 1], [0, -1]],   // Horizontal
+                [[1, 0], [-1, 0]],   // Vertical
+                [[1, 1], [-1, -1]],  // Diagonal \
+                [[1, -1], [-1, 1]]   // Diagonal /
+            ];
+
+            for (const [dir1, dir2] of directions) {
+                let count = 1;
+                count += countDirection(row, col, dir1[0], dir1[1]);
+                count += countDirection(row, col, dir2[0], dir2[1]);
+
+                if (count >= 4) return true;
+            }
+
+            return false;
+        }
+
+        function countDirection(row, col, dRow, dCol) {
+            const player = board[row][col];
+            let count = 0;
+            let r = row + dRow;
+            let c = col + dCol;
+
+            while (r >= 0 && r < ROWS && c >= 0 && c < COLS && board[r][c] === player) {
+                count++;
+                r += dRow;
+                c += dCol;
+            }
+
+            return count;
+        }
+
+        function highlightWinningCells() {
+            // Find and highlight winning cells
+            for (let row = 0; row < ROWS; row++) {
+                for (let col = 0; col < COLS; col++) {
+                    if (board[row][col] === currentPlayer) {
+                        if (isPartOfWin(row, col)) {
+                            const cell = document.querySelector(`[data-row="${row}"][data-col="${col}"]`);
+                            cell.classList.add('winning');
+                        }
+                    }
+                }
+            }
+        }
+
+        function isPartOfWin(row, col) {
+            const directions = [
+                [[0, 1], [0, -1]],
+                [[1, 0], [-1, 0]],
+                [[1, 1], [-1, -1]],
+                [[1, -1], [-1, 1]]
+            ];
+
+            for (const [dir1, dir2] of directions) {
+                let count = 1;
+                count += countDirection(row, col, dir1[0], dir1[1]);
+                count += countDirection(row, col, dir2[0], dir2[1]);
+                if (count >= 4) return true;
+            }
+
+            return false;
+        }
+
+        function isBoardFull() {
+            return board[0].every(cell => cell !== null);
+        }
+
+        function aiMove() {
+            // Simple AI: try to win, block opponent, or random
+            let col = findWinningMove('yellow');
+            if (col === -1) col = findWinningMove('red'); // Block opponent
+            if (col === -1) col = getRandomMove();
+
+            if (col !== -1) {
+                dropDisc(col);
+            }
+        }
+
+        function findWinningMove(player) {
+            for (let col = 0; col < COLS; col++) {
+                if (board[0][col] !== null) continue;
+
+                let row = -1;
+                for (let r = ROWS - 1; r >= 0; r--) {
+                    if (board[r][col] === null) {
+                        row = r;
+                        break;
+                    }
+                }
+
+                if (row === -1) continue;
+
+                board[row][col] = player;
+                const wins = checkWin(row, col);
+                board[row][col] = null;
+
+                if (wins) return col;
+            }
+
+            return -1;
+        }
+
+        function getRandomMove() {
+            const availableCols = [];
+            for (let col = 0; col < COLS; col++) {
+                if (board[0][col] === null) {
+                    availableCols.push(col);
+                }
+            }
+
+            if (availableCols.length === 0) return -1;
+            return availableCols[Math.floor(Math.random() * availableCols.length)];
+        }
+
+        function updateStatus() {
+            const playerIndicator = document.querySelector('.current-player');
+            playerIndicator.className = `current-player ${currentPlayer}`;
+            document.getElementById('playerName').textContent = 
+                currentPlayer === 'red' ? 'Red' : (mode === 'ai' ? 'Computer' : 'Yellow');
+        }
+
+        function showWinMessage(message, isDraw = false) {
+            const msgBox = document.getElementById('winMessage');
+            msgBox.textContent = message;
+            msgBox.classList.remove('hidden', 'draw');
+            if (isDraw) msgBox.classList.add('draw');
+        }
+
+        function resetGame() {
+            initBoard();
+        }
+
+        function setMode(newMode) {
+            mode = newMode;
+            document.querySelectorAll('.mode-selector button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            resetGame();
+        }
+
+        // Initialize
+        initBoard();
+    </script>
+</body>
+</html>

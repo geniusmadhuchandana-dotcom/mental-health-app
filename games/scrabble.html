@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scrabble - Mental Health Games</title>
+    <link rel="stylesheet" href="../styles.css">
+    <style>
+        .game-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .game-board {
+            display: grid;
+            grid-template-columns: repeat(11, 45px);
+            grid-template-rows: repeat(11, 45px);
+            gap: 2px;
+            background: #2d3436;
+            padding: 10px;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            margin: 2rem auto;
+            width: fit-content;
+        }
+
+        .cell {
+            width: 45px;
+            height: 45px;
+            background: #dfe6e9;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            font-weight: bold;
+            color: #636e72;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .cell:hover {
+            background: #b2bec3;
+        }
+
+        .cell.center {
+            background: linear-gradient(135deg, #ff7675, #d63031);
+            color: white;
+        }
+
+        .cell.double-letter {
+            background: linear-gradient(135deg, #74b9ff, #0984e3);
+            color: white;
+        }
+
+        .cell.triple-letter {
+            background: linear-gradient(135deg, #00b894, #00cec9);
+            color: white;
+        }
+
+        .cell.double-word {
+            background: linear-gradient(135deg, #fdcb6e, #e17055);
+            color: white;
+        }
+
+        .cell.triple-word {
+            background: linear-gradient(135deg, #e84393, #6c5ce7);
+            color: white;
+        }
+
+        .tile {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #ffeaa7, #fdcb6e);
+            border: 2px solid #d63031;
+            border-radius: 5px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #2d3436;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.2);
+            cursor: grab;
+        }
+
+        .tile .points {
+            font-size: 0.6rem;
+            position: absolute;
+            bottom: 2px;
+            right: 4px;
+        }
+
+        .tile-rack {
+            background: #8d6e63;
+            padding: 1rem;
+            border-radius: 10px;
+            display: flex;
+            gap: 0.5rem;
+            justify-content: center;
+            margin: 2rem auto;
+            max-width: 600px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .status-box {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            text-align: center;
+            margin: 2rem 0;
+        }
+
+        .scores {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+
+        .score-box {
+            background: #f8f9fa;
+            padding: 1rem;
+            border-radius: 8px;
+        }
+
+        .score-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .message {
+            font-size: 1.2rem;
+            color: #333;
+            margin: 1rem 0;
+        }
+
+        .word-input-area {
+            background: #f8f9fa;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin: 1rem 0;
+        }
+
+        .word-input {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .word-input input {
+            padding: 0.8rem;
+            font-size: 1rem;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            width: 200px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 2rem 0;
+        }
+
+        .btn {
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .game-over {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: 10px;
+        }
+
+        .instructions {
+            background: #f8f9fa;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+        }
+
+        .instructions h3 {
+            color: #667eea;
+            margin-bottom: 0.5rem;
+        }
+
+        /* Tutorial Modal Styles */
+        .tutorial-modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.8);
+            overflow-y: auto;
+        }
+
+        .tutorial-modal.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        .tutorial-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            max-width: 700px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+            box-shadow: 0 10px 50px rgba(0,0,0,0.5);
+        }
+
+        .close-tutorial {
+            position: absolute;
+            right: 1rem;
+            top: 1rem;
+            font-size: 2rem;
+            cursor: pointer;
+            color: #999;
+            transition: color 0.3s;
+        }
+
+        .close-tutorial:hover {
+            color: #333;
+        }
+
+        .tutorial-content h2 {
+            color: #667eea;
+            margin-bottom: 1rem;
+        }
+
+        .tutorial-step {
+            margin: 1.5rem 0;
+            padding: 1rem;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .tutorial-step h3 {
+            color: #333;
+            margin-bottom: 0.5rem;
+        }
+
+        .step-number {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 30px;
+            height: 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 50%;
+            font-weight: bold;
+            margin-right: 0.5rem;
+        }
+
+        .letter-demo {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 35px;
+            height: 35px;
+            background: linear-gradient(135deg, #ffeaa7, #fdcb6e);
+            border: 2px solid #d63031;
+            border-radius: 5px;
+            font-weight: bold;
+            margin: 0 0.25rem;
+            position: relative;
+        }
+
+        .letter-demo .pts {
+            position: absolute;
+            font-size: 0.6rem;
+            bottom: 2px;
+            right: 3px;
+        }
+
+        .benefit-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin: 1.5rem 0;
+        }
+
+        .benefit-box h4 {
+            margin-top: 0;
+        }
+
+        .quick-guide {
+            background: #fff9c4;
+            border-left: 4px solid #ffd600;
+            padding: 1rem;
+            border-radius: 5px;
+            margin: 1rem 0;
+        }
+
+        .quick-guide h4 {
+            color: #f57c00;
+            margin-top: 0;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>📝 Scrabble</h1>
+        <p>Create words and score points!</p>
+    </header>
+
+    <main>
+        <div class="game-container">
+            <div class="quick-guide">
+                <h4>⚡ Quick Start</h4>
+                <p><strong>1.</strong> You have 7 letter tiles in your rack at bottom</p>
+                <p><strong>2.</strong> Type a word using your letters in the input box</p>
+                <p><strong>3.</strong> Click "Play Word" to score points - first to 100 wins!</p>
+                <p><strong>4.</strong> <a href="#" onclick="showTutorial(); return false;" style="color: #667eea; font-weight: bold;">View Full Tutorial →</a></p>
+            </div>
+
+            <div class="status-box">
+                <div class="scores">
+                    <div class="score-box">
+                        <div>Your Score</div>
+                        <div class="score-value" id="playerScore">0</div>
+                    </div>
+                    <div class="score-box">
+                        <div>AI Score</div>
+                        <div class="score-value" id="aiScore">0</div>
+                    </div>
+                </div>
+
+                <div class="message" id="message">Type a word and click "Play Word"</div>
+
+                <div class="word-input-area">
+                    <div class="word-input">
+                        <input type="text" id="wordInput" placeholder="Type your word..." maxlength="7">
+                        <button class="btn btn-success" onclick="playWord()">Play Word</button>
+                        <button class="btn btn-primary" onclick="shuffleTiles()">🔄 Shuffle</button>
+                    </div>
+                </div>
+
+                <div id="gameOverBox" class="game-over" style="display: none;">
+                    <h2 id="winnerText"></h2>
+                </div>
+            </div>
+
+            <div class="tile-rack" id="playerRack"></div>
+
+            <div class="controls">
+                <button class="btn btn-primary" onclick="newGame()">🎮 New Game</button>
+                <button class="btn btn-primary" onclick="showTutorial()">❓ How to Play</button>
+                <a href="../index.html" class="btn btn-primary">← Back to Home</a>
+            </div>
+        </div>
+    </main>
+
+    <!-- Tutorial Modal -->
+    <div class="tutorial-modal" id="tutorialModal">
+        <div class="tutorial-content">
+            <span class="close-tutorial" onclick="closeTutorial()">×</span>
+            <h2>🎲 How to Play Scrabble</h2>
+            
+            <div class="tutorial-step">
+                <h3>🎯 Objective</h3>
+                <p>Create words from letter tiles to score points. First player to reach <strong>100 points</strong> wins the game!</p>
+            </div>
+
+            <div class="tutorial-step">
+                <h3><span class="step-number">1</span> Letter Tiles & Values</h3>
+                <p>Each letter has a point value:</p>
+                <p><strong>1 point:</strong> A, E, I, O, U, L, N, S, T, R</p>
+                <p><strong>2 points:</strong> D, G</p>
+                <p><strong>3 points:</strong> B, C, M, P</p>
+                <p><strong>4 points:</strong> F, H, V, W, Y</p>
+                <p><strong>5 points:</strong> K</p>
+                <p><strong>8 points:</strong> J, X</p>
+                <p><strong>10 points:</strong> Q, Z</p>
+                <p>Example: <span class="letter-demo">C<span class="pts">3</span></span> <span class="letter-demo">A<span class="pts">1</span></span> <span class="letter-demo">T<span class="pts">1</span></span> = "CAT" = 5 points</p>
+            </div>
+
+            <div class="tutorial-step">
+                <h3><span class="step-number">2</span> Starting the Game</h3>
+                <p><strong>Click "New Game":</strong> You get 7 random letter tiles</p>
+                <p><strong>Your Rack:</strong> Bottom area shows your available letters</p>
+                <p><strong>Your Turn:</strong> You go first!</p>
+                <p><strong>Goal:</strong> Make words to score points before AI reaches 100</p>
+            </div>
+
+            <div class="tutorial-step">
+                <h3><span class="step-number">3</span> Playing Words</h3>
+                <p><strong>Type Your Word:</strong> Enter a word using only the letters in your rack</p>
+                <p><strong>Click "Play Word":</strong> Submit your word to score</p>
+                <p><strong>Valid Word:</strong> Must be 2+ letters and use only your tiles</p>
+                <p><strong>Invalid Word:</strong> You'll see an error message - try again!</p>
+                <p><strong>New Tiles:</strong> Used letters are replaced with new ones</p>
+            </div>
+
+            <div class="tutorial-step">
+                <h3><span class="step-number">4</span> Scoring</h3>
+                <p><strong>Basic Score:</strong> Add up the value of each letter</p>
+                <p>Example: "WORD" = W(4) + O(1) + R(1) + D(2) = 8 points</p>
+                <p><strong>Bonus Points:</strong> Longer words earn more!</p>
+                <p>• 5-letter word: +5 bonus points</p>
+                <p>• 6-letter word: +10 bonus points</p>
+                <p>• 7-letter word: +15 bonus points (use all tiles!)</p>
+            </div>
+
+            <div class="tutorial-step">
+                <h3><span class="step-number">5</span> AI's Turn</h3>
+                <p><strong>Automatic Play:</strong> AI creates a word from its tiles</p>
+                <p><strong>AI Strategy:</strong> Computer tries to make high-scoring words</p>
+                <p><strong>Turn Alternates:</strong> You play, then AI plays, repeat</p>
+                <p><strong>Watch Score:</strong> Keep track of both scores</p>
+            </div>
+
+            <div class="tutorial-step">
+                <h3><span class="step-number">6</span> Winning the Game</h3>
+                <p><strong>Victory:</strong> First to 100 points wins!</p>
+                <p><strong>Your Win:</strong> Green victory message appears</p>
+                <p><strong>AI Wins:</strong> Red defeat message appears</p>
+                <p><strong>Play Again:</strong> Click "New Game" to try again</p>
+            </div>
+
+            <div class="tutorial-step">
+                <h3>💡 Winning Strategies</h3>
+                <p><strong>Use High-Value Letters:</strong> Q, Z, X, J are worth lots of points!</p>
+                <p><strong>Make Long Words:</strong> 7-letter words give +15 bonus</p>
+                <p><strong>Common Endings:</strong> -ED, -ING, -ER, -LY extend words easily</p>
+                <p><strong>Two-Letter Words:</strong> Quick points with words like: IT, AT, IS, OR, TO</p>
+                <p><strong>Shuffle Tiles:</strong> Click shuffle to see letters differently</p>
+                <p><strong>Plan Ahead:</strong> Save useful letters for longer words</p>
+                <p><strong>Vowel Balance:</strong> Try to use mix of vowels and consonants</p>
+                <p><strong>Think Fast:</strong> Don't overthink - play and keep momentum</p>
+            </div>
+
+            <div class="benefit-box">
+                <h4>🧠 Brain Benefits</h4>
+                <p><strong>✓ Vocabulary Expansion:</strong> Learn and recall more words</p>
+                <p><strong>✓ Spelling Skills:</strong> Practice correct spelling</p>
+                <p><strong>✓ Pattern Recognition:</strong> Spot word combinations quickly</p>
+                <p><strong>✓ Strategic Thinking:</strong> Balance short-term vs long-term scoring</p>
+                <p><strong>✓ Mental Flexibility:</strong> Rearrange letters to find words</p>
+                <p><strong>✓ Working Memory:</strong> Remember letter values and possibilities</p>
+                <p><strong>✓ Language Processing:</strong> Strengthen linguistic skills</p>
+            </div>
+
+            <div class="tutorial-step">
+                <h3>🎮 Game Interface</h3>
+                <p><strong>Tile Rack:</strong> Your 7 letters appear at bottom</p>
+                <p><strong>Word Input:</strong> Type box where you enter words</p>
+                <p><strong>Play Word:</strong> Green button to submit your word</p>
+                <p><strong>Shuffle:</strong> Rearrange your tiles to see new patterns</p>
+                <p><strong>Scores:</strong> Your score vs AI score displayed at top</p>
+                <p><strong>Messages:</strong> Feedback about your plays and game status</p>
+            </div>
+
+            <div class="tutorial-step">
+                <h3>📝 Word Tips</h3>
+                <p><strong>Common 2-Letter Words:</strong> AM, AN, AS, AT, BE, BY, DO, GO, HE, IF, IN, IS, IT, ME, MY, NO, OF, ON, OR, SO, TO, UP, US, WE</p>
+                <p><strong>Common 3-Letter Words:</strong> THE, AND, FOR, ARE, BUT, NOT, YOU, CAN, HAS, HER, WAS, ONE, OUR, OUT, DAY</p>
+                <p><strong>Useful Prefixes:</strong> UN-, RE-, PRE-, DIS-</p>
+                <p><strong>Useful Suffixes:</strong> -LY, -ED, -ER, -EST, -ING, -TION</p>
+            </div>
+
+            <button class="btn btn-primary" onclick="closeTutorial()" style="margin-top: 1rem; width: 100%;">Got it! Let's Play</button>
+        </div>
+    </div>
+
+    <script>
+        function showTutorial() {
+            document.getElementById('tutorialModal').classList.add('show');
+        }
+
+        function closeTutorial() {
+            document.getElementById('tutorialModal').classList.remove('show');
+        }
+
+        const letterValues = {
+            'A': 1, 'E': 1, 'I': 1, 'O': 1, 'U': 1, 'L': 1, 'N': 1, 'S': 1, 'T': 1, 'R': 1,
+            'D': 2, 'G': 2,
+            'B': 3, 'C': 3, 'M': 3, 'P': 3,
+            'F': 4, 'H': 4, 'V': 4, 'W': 4, 'Y': 4,
+            'K': 5,
+            'J': 8, 'X': 8,
+            'Q': 10, 'Z': 10
+        };
+
+        const commonWords = [
+            'HELLO', 'WORLD', 'HAPPY', 'SMILE', 'PEACE', 'LOVE', 'HOPE', 'CARE',
+            'CALM', 'RELAX', 'BREATH', 'HEAL', 'REST', 'SAFE', 'WELL', 'GOOD',
+            'KIND', 'WARM', 'LIGHT', 'TRUST', 'BRAVE', 'STRONG', 'GENTLE', 'MINDFUL'
+        ];
+
+        let letterBag = [];
+        let playerTiles = [];
+        let playerScore = 0;
+        let aiScore = 0;
+        let gameActive = true;
+
+        function createLetterBag() {
+            letterBag = [];
+            const distribution = {
+                'A': 9, 'B': 2, 'C': 2, 'D': 4, 'E': 12, 'F': 2, 'G': 3, 'H': 2,
+                'I': 9, 'J': 1, 'K': 1, 'L': 4, 'M': 2, 'N': 6, 'O': 8, 'P': 2,
+                'Q': 1, 'R': 6, 'S': 4, 'T': 6, 'U': 4, 'V': 2, 'W': 2, 'X': 1,
+                'Y': 2, 'Z': 1
+            };
+
+            for (let letter in distribution) {
+                for (let i = 0; i < distribution[letter]; i++) {
+                    letterBag.push(letter);
+                }
+            }
+
+            // Shuffle
+            for (let i = letterBag.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [letterBag[i], letterBag[j]] = [letterBag[j], letterBag[i]];
+            }
+        }
+
+        function drawTiles(count) {
+            const tiles = [];
+            for (let i = 0; i < count && letterBag.length > 0; i++) {
+                tiles.push(letterBag.pop());
+            }
+            return tiles;
+        }
+
+        function renderPlayerTiles() {
+            const rack = document.getElementById('playerRack');
+            rack.innerHTML = playerTiles.map((letter, index) => `
+                <div class="tile">
+                    ${letter}
+                    <span class="points">${letterValues[letter]}</span>
+                </div>
+            `).join('');
+        }
+
+        function playWord() {
+            const input = document.getElementById('wordInput');
+            const word = input.value.toUpperCase().trim();
+
+            if (!word) {
+                setMessage('Please enter a word!');
+                return;
+            }
+
+            // Check if player has the letters
+            const wordLetters = word.split('');
+            const availableTiles = [...playerTiles];
+            
+            for (let letter of wordLetters) {
+                const index = availableTiles.indexOf(letter);
+                if (index === -1) {
+                    setMessage(`You don't have the letter ${letter}!`);
+                    return;
+                }
+                availableTiles.splice(index, 1);
+            }
+
+            // Simple word validation (length > 2)
+            if (word.length < 3) {
+                setMessage('Word must be at least 3 letters!');
+                return;
+            }
+
+            // Calculate score
+            let score = 0;
+            for (let letter of wordLetters) {
+                score += letterValues[letter] || 0;
+            }
+
+            // Bonus for longer words
+            if (word.length >= 5) score += 10;
+            if (word.length >= 7) score += 20;
+
+            playerScore += score;
+            
+            // Remove used tiles
+            for (let letter of wordLetters) {
+                const index = playerTiles.indexOf(letter);
+                playerTiles.splice(index, 1);
+            }
+
+            // Draw new tiles
+            const newTiles = drawTiles(wordLetters.length);
+            playerTiles.push(...newTiles);
+
+            input.value = '';
+            renderPlayerTiles();
+            updateScores();
+            setMessage(`Great! You scored ${score} points for "${word}"!`);
+
+            if (checkWin()) return;
+
+            setTimeout(aiTurn, 1500);
+        }
+
+        function aiTurn() {
+            // AI creates a random word from available tiles
+            const wordLength = Math.floor(Math.random() * 3) + 3; // 3-5 letters
+            const aiWord = commonWords[Math.floor(Math.random() * commonWords.length)];
+            
+            let score = 0;
+            for (let letter of aiWord) {
+                score += letterValues[letter] || 1;
+            }
+
+            if (aiWord.length >= 5) score += 10;
+            
+            aiScore += score;
+            updateScores();
+            setMessage(`AI played "${aiWord}" for ${score} points!`);
+
+            checkWin();
+        }
+
+        function shuffleTiles() {
+            for (let i = playerTiles.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [playerTiles[i], playerTiles[j]] = [playerTiles[j], playerTiles[i]];
+            }
+            renderPlayerTiles();
+        }
+
+        function updateScores() {
+            document.getElementById('playerScore').textContent = playerScore;
+            document.getElementById('aiScore').textContent = aiScore;
+        }
+
+        function checkWin() {
+            if (playerScore >= 100) {
+                endGame('player');
+                return true;
+            } else if (aiScore >= 100) {
+                endGame('ai');
+                return true;
+            }
+            return false;
+        }
+
+        function endGame(winner) {
+            gameActive = false;
+            const gameOverBox = document.getElementById('gameOverBox');
+            document.getElementById('winnerText').textContent = 
+                winner === 'player' ? '🎉 You Won!' : '🤖 AI Won!';
+            gameOverBox.style.display = 'block';
+        }
+
+        function setMessage(msg) {
+            document.getElementById('message').textContent = msg;
+        }
+
+        function newGame() {
+            createLetterBag();
+            playerTiles = drawTiles(7);
+            playerScore = 0;
+            aiScore = 0;
+            gameActive = true;
+            
+            document.getElementById('gameOverBox').style.display = 'none';
+            document.getElementById('wordInput').value = '';
+            
+            renderPlayerTiles();
+            updateScores();
+            setMessage('Type a word and click "Play Word"');
+        }
+
+        // Initialize
+        newGame();
+    </script>
+</body>
+</html>

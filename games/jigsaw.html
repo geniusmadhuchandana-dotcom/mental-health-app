@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jigsaw Puzzle - Mental Health Games</title>
+    <link rel="stylesheet" href="../styles.css">
+    <style>
+        .puzzle-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .puzzle-board {
+            display: grid;
+            gap: 2px;
+            background: white;
+            padding: 1rem;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin: 2rem auto;
+            max-width: 600px;
+        }
+
+        .puzzle-piece {
+            aspect-ratio: 1;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s;
+            user-select: none;
+        }
+
+        .puzzle-piece:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .puzzle-piece.empty {
+            background: #f0f0f0;
+            cursor: default;
+        }
+
+        .puzzle-piece.correct {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            animation: pulse 0.5s ease-in-out;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .controls {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 2rem 0;
+        }
+
+        .btn {
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+
+        .stats-panel {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 1rem;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .difficulty-selector {
+            text-align: center;
+            margin: 2rem 0;
+        }
+
+        .difficulty-selector select {
+            padding: 0.8rem;
+            font-size: 1rem;
+            border-radius: 8px;
+            border: 2px solid #667eea;
+            background: white;
+            cursor: pointer;
+            min-width: 200px;
+        }
+
+        .message-box {
+            background: #d4edda;
+            border-left: 4px solid #28a745;
+            padding: 1rem;
+            border-radius: 5px;
+            margin: 1rem 0;
+            text-align: center;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>🧩 Jigsaw Puzzle</h1>
+        <p>Solve puzzles to relax your mind</p>
+    </header>
+
+    <main>
+        <div class="puzzle-container">
+            <div class="difficulty-selector">
+                <label for="difficultySelect"><strong>Puzzle Size:</strong></label>
+                <select id="difficultySelect" onchange="changeDifficulty()">
+                    <option value="3">Easy (3x3)</option>
+                    <option value="4" selected>Medium (4x4)</option>
+                    <option value="5">Hard (5x5)</option>
+                </select>
+            </div>
+
+            <div class="stats-panel">
+                <h3>Game Stats</h3>
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <div class="stat-value" id="movesCount">0</div>
+                        <div class="stat-label">Moves</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="timeElapsed">0:00</div>
+                        <div class="stat-label">Time</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="puzzle-board" id="puzzleBoard"></div>
+
+            <div class="message-box hidden" id="winMessage">
+                🎉 Congratulations! Puzzle Solved! 🎉
+            </div>
+
+            <div class="controls">
+                <button class="btn btn-primary" onclick="shufflePuzzle()">🔀 Shuffle</button>
+                <button class="btn btn-primary" onclick="resetGame()">🔄 New Game</button>
+                <a href="../index.html" class="btn btn-primary">← Back to Home</a>
+            </div>
+        </div>
+    </main>
+
+    <script src="../app.js"></script>
+    <script>
+        let gridSize = 4;
+        let tiles = [];
+        let emptyIndex = 0;
+        let moves = 0;
+        let startTime = null;
+        let timerInterval = null;
+
+        function initPuzzle() {
+            const totalTiles = gridSize * gridSize;
+            tiles = Array.from({length: totalTiles - 1}, (_, i) => i + 1);
+            tiles.push(0); // 0 represents empty space
+            emptyIndex = tiles.length - 1;
+            renderBoard();
+        }
+
+        function renderBoard() {
+            const board = document.getElementById('puzzleBoard');
+            board.style.gridTemplateColumns = `repeat(${gridSize}, 1fr)`;
+            
+            board.innerHTML = tiles.map((tile, index) => `
+                <div class="puzzle-piece ${tile === 0 ? 'empty' : ''}" 
+                     onclick="moveTile(${index})"
+                     data-index="${index}">
+                    ${tile === 0 ? '' : tile}
+                </div>
+            `).join('');
+        }
+
+        function moveTile(index) {
+            const row = Math.floor(index / gridSize);
+            const col = index % gridSize;
+            const emptyRow = Math.floor(emptyIndex / gridSize);
+            const emptyCol = emptyIndex % gridSize;
+
+            // Check if tile is adjacent to empty space
+            const isAdjacent = 
+                (Math.abs(row - emptyRow) === 1 && col === emptyCol) ||
+                (Math.abs(col - emptyCol) === 1 && row === emptyRow);
+
+            if (isAdjacent) {
+                if (!startTime) startTimer();
+                
+                // Swap tiles
+                [tiles[index], tiles[emptyIndex]] = [tiles[emptyIndex], tiles[index]];
+                emptyIndex = index;
+                moves++;
+                
+                updateStats();
+                renderBoard();
+                checkWin();
+            }
+        }
+
+        function shufflePuzzle() {
+            // Perform random valid moves
+            const shuffleMoves = gridSize * gridSize * 10;
+            for (let i = 0; i < shuffleMoves; i++) {
+                const validMoves = getValidMoves();
+                const randomMove = validMoves[Math.floor(Math.random() * validMoves.length)];
+                [tiles[randomMove], tiles[emptyIndex]] = [tiles[emptyIndex], tiles[randomMove]];
+                emptyIndex = randomMove;
+            }
+            
+            moves = 0;
+            startTime = null;
+            stopTimer();
+            document.getElementById('timeElapsed').textContent = '0:00';
+            document.getElementById('winMessage').classList.add('hidden');
+            
+            updateStats();
+            renderBoard();
+        }
+
+        function getValidMoves() {
+            const row = Math.floor(emptyIndex / gridSize);
+            const col = emptyIndex % gridSize;
+            const validMoves = [];
+
+            if (row > 0) validMoves.push(emptyIndex - gridSize); // Up
+            if (row < gridSize - 1) validMoves.push(emptyIndex + gridSize); // Down
+            if (col > 0) validMoves.push(emptyIndex - 1); // Left
+            if (col < gridSize - 1) validMoves.push(emptyIndex + 1); // Right
+
+            return validMoves;
+        }
+
+        function checkWin() {
+            const isSolved = tiles.every((tile, index) => 
+                index === tiles.length - 1 ? tile === 0 : tile === index + 1
+            );
+
+            if (isSolved) {
+                stopTimer();
+                document.getElementById('winMessage').classList.remove('hidden');
+                
+                // Highlight all pieces
+                document.querySelectorAll('.puzzle-piece:not(.empty)').forEach(piece => {
+                    piece.classList.add('correct');
+                });
+            }
+        }
+
+        function startTimer() {
+            startTime = Date.now();
+            timerInterval = setInterval(updateTimer, 1000);
+        }
+
+        function stopTimer() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+        }
+
+        function updateTimer() {
+            if (!startTime) return;
+            const elapsed = Math.floor((Date.now() - startTime) / 1000);
+            const minutes = Math.floor(elapsed / 60);
+            const seconds = elapsed % 60;
+            document.getElementById('timeElapsed').textContent = 
+                `${minutes}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        function updateStats() {
+            document.getElementById('movesCount').textContent = moves;
+        }
+
+        function resetGame() {
+            stopTimer();
+            moves = 0;
+            startTime = null;
+            document.getElementById('timeElapsed').textContent = '0:00';
+            document.getElementById('winMessage').classList.add('hidden');
+            initPuzzle();
+            shufflePuzzle();
+        }
+
+        function changeDifficulty() {
+            gridSize = parseInt(document.getElementById('difficultySelect').value);
+            resetGame();
+        }
+
+        // Initialize
+        initPuzzle();
+        shufflePuzzle();
+    </script>
+</body>
+</html>

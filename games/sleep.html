@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sleep Cycle Tracker - Mental Health Games</title>
+    <link rel="stylesheet" href="../styles.css">
+    <style>
+        .sleep-container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .input-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 2rem;
+            border-radius: 15px;
+            color: white;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .input-group {
+            margin: 1rem 0;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        .input-group input,
+        .input-group select {
+            width: 100%;
+            padding: 0.8rem;
+            border-radius: 8px;
+            border: none;
+            font-size: 1rem;
+        }
+
+        .quality-buttons {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            margin-top: 0.5rem;
+        }
+
+        .quality-btn {
+            padding: 0.8rem 1.2rem;
+            border: 2px solid white;
+            background: transparent;
+            color: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        .quality-btn:hover {
+            background: rgba(255,255,255,0.2);
+        }
+
+        .quality-btn.active {
+            background: white;
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .btn {
+            padding: 0.8rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+            margin-top: 1rem;
+        }
+
+        .btn-primary {
+            background: white;
+            color: #667eea;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .stats-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #667eea;
+            margin: 0.5rem 0;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .chart-container {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+
+        .chart-container h3 {
+            color: #667eea;
+            margin-bottom: 1rem;
+        }
+
+        #sleepChart {
+            width: 100%;
+            height: 300px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+        }
+
+        .history-section {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .history-section h3 {
+            color: #667eea;
+            margin-bottom: 1rem;
+        }
+
+        .history-item {
+            padding: 1rem;
+            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .history-item:last-child {
+            border-bottom: none;
+        }
+
+        .sleep-quality-badge {
+            padding: 0.3rem 0.8rem;
+            border-radius: 15px;
+            font-size: 0.85rem;
+            font-weight: bold;
+        }
+
+        .quality-excellent {
+            background: #4caf50;
+            color: white;
+        }
+
+        .quality-good {
+            background: #8bc34a;
+            color: white;
+        }
+
+        .quality-fair {
+            background: #ffc107;
+            color: #333;
+        }
+
+        .quality-poor {
+            background: #ff9800;
+            color: white;
+        }
+
+        .quality-very-poor {
+            background: #f44336;
+            color: white;
+        }
+
+        .tips-section {
+            background: #f0f7ff;
+            padding: 1.5rem;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+            margin-bottom: 2rem;
+        }
+
+        .tips-section h3 {
+            color: #667eea;
+            margin-bottom: 1rem;
+        }
+
+        .tips-section ul {
+            list-style-type: none;
+            padding: 0;
+        }
+
+        .tips-section li {
+            padding: 0.5rem 0;
+            padding-left: 1.5rem;
+            position: relative;
+        }
+
+        .tips-section li:before {
+            content: "💡";
+            position: absolute;
+            left: 0;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>😴 Sleep Cycle Tracker</h1>
+        <p>Track and improve your sleep patterns</p>
+    </header>
+
+    <main>
+        <div class="sleep-container">
+            <div class="input-section">
+                <h2>Log Your Sleep</h2>
+                <div class="input-group">
+                    <label for="sleepDate">Date:</label>
+                    <input type="date" id="sleepDate" aria-label="Sleep date">
+                </div>
+                <div class="input-group">
+                    <label for="bedtime">Bedtime:</label>
+                    <input type="time" id="bedtime" aria-label="Bedtime">
+                </div>
+                <div class="input-group">
+                    <label for="waketime">Wake Time:</label>
+                    <input type="time" id="waketime" aria-label="Wake time">
+                </div>
+                <div class="input-group">
+                    <label>Sleep Quality:</label>
+                    <div class="quality-buttons">
+                        <button class="quality-btn" data-quality="5" onclick="selectQuality(5)">😴 Excellent</button>
+                        <button class="quality-btn" data-quality="4" onclick="selectQuality(4)">😊 Good</button>
+                        <button class="quality-btn" data-quality="3" onclick="selectQuality(3)">😐 Fair</button>
+                        <button class="quality-btn" data-quality="2" onclick="selectQuality(2)">😕 Poor</button>
+                        <button class="quality-btn" data-quality="1" onclick="selectQuality(1)">😫 Very Poor</button>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label for="notes">Notes (optional):</label>
+                    <input type="text" id="notes" placeholder="e.g., Had coffee late, stressed about work..." aria-label="Sleep notes">
+                </div>
+                <button class="btn btn-primary" onclick="logSleep()">💾 Log Sleep</button>
+            </div>
+
+            <div class="stats-section">
+                <div class="stat-card">
+                    <div class="stat-label">Average Sleep</div>
+                    <div class="stat-value" id="avgSleep">-</div>
+                    <div class="stat-label">hours per night</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Average Quality</div>
+                    <div class="stat-value" id="avgQuality">-</div>
+                    <div class="stat-label">out of 5</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Sleep Goal</div>
+                    <div class="stat-value">7-9</div>
+                    <div class="stat-label">hours recommended</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Entries Logged</div>
+                    <div class="stat-value" id="totalEntries">0</div>
+                    <div class="stat-label">nights tracked</div>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <h3>📊 Sleep Duration Trend (Last 30 Days)</h3>
+                <svg id="sleepChart" aria-label="Sleep duration chart"></svg>
+            </div>
+
+            <div class="tips-section">
+                <h3>💡 Sleep Hygiene Tips</h3>
+                <ul>
+                    <li>Maintain a consistent sleep schedule, even on weekends</li>
+                    <li>Create a relaxing bedtime routine</li>
+                    <li>Keep your bedroom cool, dark, and quiet</li>
+                    <li>Avoid caffeine and heavy meals 4-6 hours before bed</li>
+                    <li>Limit screen time 1 hour before sleep</li>
+                    <li>Exercise regularly, but not right before bed</li>
+                    <li>Manage stress through relaxation techniques</li>
+                </ul>
+            </div>
+
+            <div class="history-section">
+                <h3>📅 Sleep History</h3>
+                <div id="historyList"></div>
+            </div>
+
+            <div style="text-align: center; margin: 2rem 0;">
+                <a href="../index.html" class="btn btn-primary" style="background: #667eea; color: white;">← Back to Home</a>
+            </div>
+        </div>
+    </main>
+
+    <script src="../app.js"></script>
+    <script>
+        let sleepData = [];
+        let selectedQuality = 0;
+
+        // Load sleep data from localStorage
+        function loadSleepData() {
+            const stored = MHStorage.get(MHKeys.SLEEP_TRACKER);
+            sleepData = stored || [];
+            updateStats();
+            renderHistory();
+            renderChart();
+        }
+
+        function saveSleepData() {
+            MHStorage.set(MHKeys.SLEEP_TRACKER, sleepData);
+        }
+
+        function selectQuality(quality) {
+            selectedQuality = quality;
+            document.querySelectorAll('.quality-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.querySelector(`[data-quality="${quality}"]`).classList.add('active');
+        }
+
+        function calculateSleepHours(bedtime, waketime, date) {
+            const bed = new Date(`${date}T${bedtime}`);
+            let wake = new Date(`${date}T${waketime}`);
+            
+            // If wake time is earlier than bedtime, assume it's the next day
+            if (wake <= bed) {
+                wake.setDate(wake.getDate() + 1);
+            }
+            
+            const diff = wake - bed;
+            return diff / (1000 * 60 * 60); // Convert to hours
+        }
+
+        function logSleep() {
+            const date = document.getElementById('sleepDate').value;
+            const bedtime = document.getElementById('bedtime').value;
+            const waketime = document.getElementById('waketime').value;
+            const notes = document.getElementById('notes').value;
+
+            if (!date || !bedtime || !waketime || selectedQuality === 0) {
+                alert('Please fill in all required fields and select sleep quality!');
+                return;
+            }
+
+            const hours = calculateSleepHours(bedtime, waketime, date);
+
+            const entry = {
+                date,
+                bedtime,
+                waketime,
+                hours: parseFloat(hours.toFixed(1)),
+                quality: selectedQuality,
+                notes,
+                timestamp: new Date().getTime()
+            };
+
+            sleepData.unshift(entry);
+            saveSleepData();
+            updateStats();
+            renderHistory();
+            renderChart();
+
+            // Reset form
+            document.getElementById('notes').value = '';
+            selectedQuality = 0;
+            document.querySelectorAll('.quality-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            alert(`Sleep logged! You slept for ${hours.toFixed(1)} hours.`);
+        }
+
+        function updateStats() {
+            document.getElementById('totalEntries').textContent = sleepData.length;
+
+            if (sleepData.length === 0) {
+                document.getElementById('avgSleep').textContent = '-';
+                document.getElementById('avgQuality').textContent = '-';
+                return;
+            }
+
+            const avgHours = sleepData.reduce((sum, entry) => sum + entry.hours, 0) / sleepData.length;
+            const avgQual = sleepData.reduce((sum, entry) => sum + entry.quality, 0) / sleepData.length;
+
+            document.getElementById('avgSleep').textContent = avgHours.toFixed(1);
+            document.getElementById('avgQuality').textContent = avgQual.toFixed(1);
+        }
+
+        function getQualityClass(quality) {
+            const classes = ['quality-very-poor', 'quality-very-poor', 'quality-poor', 'quality-fair', 'quality-good', 'quality-excellent'];
+            return classes[quality] || 'quality-fair';
+        }
+
+        function getQualityLabel(quality) {
+            const labels = ['', 'Very Poor', 'Poor', 'Fair', 'Good', 'Excellent'];
+            return labels[quality] || 'Unknown';
+        }
+
+        function renderHistory() {
+            const container = document.getElementById('historyList');
+
+            if (sleepData.length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: #999; padding: 2rem;">No sleep entries yet. Start tracking your sleep!</p>';
+                return;
+            }
+
+            container.innerHTML = sleepData.slice(0, 30).map((entry, index) => `
+                <div class="history-item">
+                    <div>
+                        <div style="font-weight: bold; margin-bottom: 0.3rem;">${new Date(entry.date).toLocaleDateString()}</div>
+                        <div style="font-size: 0.9rem; color: #666;">
+                            🛏️ ${entry.bedtime} → ⏰ ${entry.waketime} (${entry.hours}h)
+                        </div>
+                        ${entry.notes ? `<div style="font-size: 0.85rem; color: #999; margin-top: 0.3rem;">📝 ${entry.notes}</div>` : ''}
+                    </div>
+                    <div>
+                        <span class="sleep-quality-badge ${getQualityClass(entry.quality)}">
+                            ${getQualityLabel(entry.quality)}
+                        </span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderChart() {
+            const svg = document.getElementById('sleepChart');
+            const data = sleepData.slice(0, 30).reverse();
+
+            if (data.length === 0) {
+                svg.innerHTML = '<text x="50%" y="50%" text-anchor="middle" fill="#999">No data to display yet</text>';
+                return;
+            }
+
+            const width = svg.clientWidth || 800;
+            const height = 300;
+            const padding = 40;
+            const chartWidth = width - 2 * padding;
+            const chartHeight = height - 2 * padding;
+
+            const maxHours = 12;
+            const xStep = chartWidth / Math.max(data.length - 1, 1);
+
+            let svgContent = `
+                <!-- Grid lines -->
+                <line x1="${padding}" y1="${padding}" x2="${padding}" y2="${height - padding}" stroke="#e0e0e0" stroke-width="2"/>
+                <line x1="${padding}" y1="${height - padding}" x2="${width - padding}" y2="${height - padding}" stroke="#e0e0e0" stroke-width="2"/>
+            `;
+
+            // Y-axis labels
+            for (let i = 0; i <= maxHours; i += 2) {
+                const y = height - padding - (i / maxHours) * chartHeight;
+                svgContent += `
+                    <line x1="${padding - 5}" y1="${y}" x2="${padding}" y2="${y}" stroke="#999" stroke-width="1"/>
+                    <text x="${padding - 10}" y="${y + 5}" text-anchor="end" font-size="12" fill="#666">${i}h</text>
+                `;
+            }
+
+            // Recommended sleep zone (7-9 hours)
+            const zone7 = height - padding - (7 / maxHours) * chartHeight;
+            const zone9 = height - padding - (9 / maxHours) * chartHeight;
+            svgContent += `
+                <rect x="${padding}" y="${zone9}" width="${chartWidth}" height="${zone7 - zone9}" fill="#4caf50" opacity="0.1"/>
+            `;
+
+            // Plot points and lines
+            const points = data.map((entry, i) => {
+                const x = padding + i * xStep;
+                const y = height - padding - (entry.hours / maxHours) * chartHeight;
+                return { x, y, entry };
+            });
+
+            // Line
+            const pathData = points.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x} ${p.y}`).join(' ');
+            svgContent += `<path d="${pathData}" fill="none" stroke="#667eea" stroke-width="3"/>`;
+
+            // Points
+            points.forEach(p => {
+                const color = p.entry.quality >= 4 ? '#4caf50' : p.entry.quality >= 3 ? '#ffc107' : '#f44336';
+                svgContent += `
+                    <circle cx="${p.x}" cy="${p.y}" r="5" fill="${color}" stroke="white" stroke-width="2">
+                        <title>${p.entry.date}: ${p.entry.hours}h - ${getQualityLabel(p.entry.quality)}</title>
+                    </circle>
+                `;
+            });
+
+            svg.innerHTML = svgContent;
+        }
+
+        // Set today's date by default
+        document.getElementById('sleepDate').valueAsDate = new Date();
+
+        // Initialize
+        loadSleepData();
+
+        // Redraw chart on window resize
+        window.addEventListener('resize', renderChart);
+    </script>
+</body>
+</html>

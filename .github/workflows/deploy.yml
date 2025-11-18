@@ -1,0 +1,46 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build_and_deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+
+      - name: Determine artifact path and build client if present
+        run: |
+          if [ -f client/package.json ]; then
+            echo "Found client/package.json — building client..."
+            cd client
+            npm ci
+            npm run build
+            echo "ARTIFACT_PATH=client/dist" >> $GITHUB_ENV
+          else
+            echo "ARTIFACT_PATH=." >> $GITHUB_ENV
+          fi
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v3
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v1
+        with:
+          path: ${{ env.ARTIFACT_PATH }}
+
+      - name: Deploy to GitHub Pages
+        uses: actions/deploy-pages@v1

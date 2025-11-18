@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Breathing Exercise — Mental Health Games</title>
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+  <main class="container game-root small">
+    <h1>Guided Breathing</h1>
+    <p>Follow the circle: inhale as it grows, exhale as it shrinks. Try a few cycles slowly.</p>
+
+  <div class="breathe-circle" id="circle" aria-hidden="true">Breathe</div>
+  <div id="step" style="font-size:1.1rem;color:var(--muted)" aria-live="polite"></div>
+
+    <div class="breathe-controls">
+      <button id="start" class="btn">Start</button>
+      <button id="stop" class="btn">Stop</button>
+      <a class="btn" href="../index.html">Home</a>
+    </div>
+  </main>
+
+  <script>
+    // 4-4-6 pattern: inhale 4s, hold 4s, exhale 6s (gentle)
+    const circle = document.getElementById('circle');
+    const step = document.getElementById('step');
+    let timer = null;
+    let running = false;
+
+    function animatePhase(text, duration, startScale, endScale){
+      step.textContent = text + ' — ' + duration + 's';
+      circle.style.transition = `transform ${duration}s ease-in-out`;
+      circle.style.transform = `scale(${endScale})`;
+      return new Promise(resolve=>setTimeout(resolve, duration*1000));
+    }
+
+    async function cycle(){
+      running = true;
+      while(running){
+        await animatePhase('Inhale',4,1,1.45);
+        await animatePhase('Hold',4,1.45,1.45);
+        await animatePhase('Exhale',6,1.45,1);
+      }
+    }
+
+    document.getElementById('start').addEventListener('click',()=>{
+      if(running) return;
+      circle.style.transform='scale(1)';
+      cycle();
+    });
+    document.getElementById('stop').addEventListener('click',()=>{ running=false; step.textContent='Stopped'; circle.style.transform='scale(1)'; });
+
+    // allow keyboard start/stop when focused
+    document.getElementById('start').setAttribute('aria-pressed','false');
+    document.getElementById('stop').setAttribute('aria-pressed','false');
+  </script>
+</body>
+</html>

@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tic-Tac-Toe - Mental Health Games</title>
+    <link rel="stylesheet" href="../styles.css">
+    <style>
+        .game-container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .game-board {
+            display: grid;
+            grid-template-columns: repeat(3, 120px);
+            grid-template-rows: repeat(3, 120px);
+            gap: 10px;
+            margin: 2rem auto;
+            width: fit-content;
+            background: #667eea;
+            padding: 10px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .cell {
+            width: 120px;
+            height: 120px;
+            background: white;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+        }
+
+        .cell:hover:not(.taken) {
+            background: #f0f0f0;
+            transform: scale(1.05);
+        }
+
+        .cell.taken {
+            cursor: not-allowed;
+        }
+
+        .cell.x {
+            color: #e74c3c;
+        }
+
+        .cell.o {
+            color: #3498db;
+        }
+
+        .cell.winning {
+            background: #ffd700;
+            animation: pulse 0.5s ease-in-out;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .status-box {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            text-align: center;
+            margin: 2rem 0;
+        }
+
+        .status-message {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #667eea;
+            margin: 1rem 0;
+        }
+
+        .score-board {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+
+        .score-box {
+            background: #f8f9fa;
+            padding: 1rem;
+            border-radius: 10px;
+        }
+
+        .score-label {
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .score-value {
+            font-size: 2rem;
+            font-weight: bold;
+        }
+
+        .score-x {
+            color: #e74c3c;
+        }
+
+        .score-o {
+            color: #3498db;
+        }
+
+        .score-tie {
+            color: #95a5a6;
+        }
+
+        .controls {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 2rem 0;
+        }
+
+        .btn {
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+        }
+
+        .difficulty-selector {
+            display: flex;
+            gap: 0.5rem;
+            justify-content: center;
+            margin: 1rem 0;
+        }
+
+        .difficulty-btn {
+            padding: 0.5rem 1rem;
+            border: 2px solid #667eea;
+            background: white;
+            color: #667eea;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .difficulty-btn.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .tutorial-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .tutorial-modal.show {
+            display: flex;
+        }
+
+        .tutorial-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 20px;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+        }
+
+        .tutorial-content h2 {
+            color: #667eea;
+            margin-bottom: 1rem;
+        }
+
+        .tutorial-step {
+            background: #f8f9fa;
+            padding: 1rem;
+            margin: 1rem 0;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .tutorial-step h3 {
+            color: #667eea;
+            margin-bottom: 0.5rem;
+        }
+
+        .tutorial-image {
+            width: 100%;
+            max-width: 300px;
+            margin: 1rem auto;
+            display: block;
+        }
+
+        .close-tutorial {
+            float: right;
+            font-size: 2rem;
+            cursor: pointer;
+            color: #999;
+        }
+
+        .close-tutorial:hover {
+            color: #333;
+        }
+
+        .game-mode-selector {
+            background: #f8f9fa;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin: 1rem 0;
+        }
+
+        .mode-btn {
+            padding: 1rem 2rem;
+            margin: 0.5rem;
+            border: 2px solid #667eea;
+            background: white;
+            color: #667eea;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .mode-btn.active {
+            background: #667eea;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>❌⭕ Tic-Tac-Toe</h1>
+        <p>Classic strategy game - get 3 in a row to win!</p>
+    </header>
+
+    <main>
+        <div class="game-container">
+            <div class="status-box">
+                <div class="status-message" id="statusMessage">Choose your game mode!</div>
+                
+                <div class="game-mode-selector" id="modeSelector">
+                    <h3>Select Game Mode:</h3>
+                    <button class="mode-btn" onclick="setMode('ai-easy')">🤖 vs AI (Easy)</button>
+                    <button class="mode-btn" onclick="setMode('ai-hard')">🤖 vs AI (Hard)</button>
+                    <button class="mode-btn" onclick="setMode('2player')">👥 2 Players</button>
+                </div>
+
+                <div class="score-board">
+                    <div class="score-box">
+                        <div class="score-label">Player X</div>
+                        <div class="score-value score-x" id="scoreX">0</div>
+                    </div>
+                    <div class="score-box">
+                        <div class="score-label">Ties</div>
+                        <div class="score-value score-tie" id="scoreTie">0</div>
+                    </div>
+                    <div class="score-box">
+                        <div class="score-label">Player O</div>
+                        <div class="score-value score-o" id="scoreO">0</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="game-board" id="board"></div>
+
+            <div class="controls">
+                <button class="btn btn-primary" onclick="resetGame()">🔄 New Game</button>
+                <button class="btn btn-success" onclick="showTutorial()">❓ How to Play</button>
+                <a href="../index.html" class="btn btn-primary">← Back to Home</a>
+            </div>
+        </div>
+    </main>
+
+    <!-- Tutorial Modal -->
+    <div class="tutorial-modal" id="tutorialModal">
+        <div class="tutorial-content">
+            <span class="close-tutorial" onclick="closeTutorial()">×</span>
+            <h2>📚 How to Play Tic-Tac-Toe</h2>
+            
+            <div class="tutorial-step">
+                <h3>🎯 Objective</h3>
+                <p>Be the first player to get 3 of your marks (X or O) in a row - horizontally, vertically, or diagonally.</p>
+            </div>
+
+            <div class="tutorial-step">
+                <h3>🎮 Game Modes</h3>
+                <p><strong>vs AI (Easy):</strong> The AI makes random moves - great for beginners!</p>
+                <p><strong>vs AI (Hard):</strong> The AI uses smart strategy - a real challenge!</p>
+                <p><strong>2 Players:</strong> Play with a friend on the same device.</p>
+            </div>
+
+            <div class="tutorial-step">
+                <h3>📋 How to Play</h3>
+                <p><strong>1.</strong> Player X always goes first</p>
+                <p><strong>2.</strong> Click any empty square to place your mark</p>
+                <p><strong>3.</strong> Players alternate turns</p>
+                <p><strong>4.</strong> First to get 3 in a row wins!</p>
+                <p><strong>5.</strong> If all 9 squares are filled with no winner, it's a tie</p>
+            </div>
+
+            <div class="tutorial-step">
+                <h3>💡 Winning Strategies</h3>
+                <p>• <strong>Center Control:</strong> Try to take the center square first</p>
+                <p>• <strong>Block Opponent:</strong> Watch for their two-in-a-row and block them</p>
+                <p>• <strong>Create Forks:</strong> Set up two ways to win at once</p>
+                <p>• <strong>Corner Strategy:</strong> Corners are stronger than edges</p>
+            </div>
+
+            <div class="tutorial-step">
+                <h3>🏆 Scoring</h3>
+                <p>• Win: Your score increases by 1</p>
+                <p>• Tie: Tie counter increases</p>
+                <p>• Scores persist across games until you refresh the page</p>
+            </div>
+
+            <button class="btn btn-primary" onclick="closeTutorial()" style="margin-top: 1rem; width: 100%;">Got it! Let's Play</button>
+        </div>
+    </div>
+
+    <script>
+        const board = Array(9).fill(null);
+        let currentPlayer = 'X';
+        let gameMode = null;
+        let gameActive = false;
+        let scores = { X: 0, O: 0, tie: 0 };
+
+        const winPatterns = [
+            [0, 1, 2], [3, 4, 5], [6, 7, 8], // Rows
+            [0, 3, 6], [1, 4, 7], [2, 5, 8], // Columns
+            [0, 4, 8], [2, 4, 6]             // Diagonals
+        ];
+
+        function initBoard() {
+            const boardEl = document.getElementById('board');
+            boardEl.innerHTML = '';
+            
+            for (let i = 0; i < 9; i++) {
+                const cell = document.createElement('div');
+                cell.className = 'cell';
+                cell.dataset.index = i;
+                cell.onclick = () => handleCellClick(i);
+                boardEl.appendChild(cell);
+            }
+        }
+
+        function setMode(mode) {
+            gameMode = mode;
+            gameActive = true;
+            document.getElementById('modeSelector').style.display = 'none';
+            resetGame();
+            updateStatus();
+        }
+
+        function handleCellClick(index) {
+            if (!gameActive || board[index] || !gameMode) return;
+            
+            makeMove(index, currentPlayer);
+            
+            if (!checkWinner() && !board.every(cell => cell)) {
+                currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
+                updateStatus();
+                
+                if (gameMode !== '2player' && currentPlayer === 'O') {
+                    setTimeout(aiMove, 500);
+                }
+            }
+        }
+
+        function makeMove(index, player) {
+            board[index] = player;
+            const cells = document.querySelectorAll('.cell');
+            cells[index].textContent = player;
+            cells[index].classList.add('taken', player.toLowerCase());
+        }
+
+        function aiMove() {
+            if (!gameActive) return;
+            
+            let move;
+            if (gameMode === 'ai-hard') {
+                move = getBestMove();
+            } else {
+                move = getRandomMove();
+            }
+            
+            if (move !== -1) {
+                makeMove(move, 'O');
+                
+                if (!checkWinner() && !board.every(cell => cell)) {
+                    currentPlayer = 'X';
+                    updateStatus();
+                }
+            }
+        }
+
+        function getRandomMove() {
+            const available = board.map((cell, i) => cell === null ? i : null).filter(i => i !== null);
+            return available.length > 0 ? available[Math.floor(Math.random() * available.length)] : -1;
+        }
+
+        function getBestMove() {
+            // Try to win
+            for (let i = 0; i < 9; i++) {
+                if (!board[i]) {
+                    board[i] = 'O';
+                    if (checkWinnerForPlayer('O')) {
+                        board[i] = null;
+                        return i;
+                    }
+                    board[i] = null;
+                }
+            }
+            
+            // Block player
+            for (let i = 0; i < 9; i++) {
+                if (!board[i]) {
+                    board[i] = 'X';
+                    if (checkWinnerForPlayer('X')) {
+                        board[i] = null;
+                        return i;
+                    }
+                    board[i] = null;
+                }
+            }
+            
+            // Take center
+            if (!board[4]) return 4;
+            
+            // Take corner
+            const corners = [0, 2, 6, 8];
+            const availableCorners = corners.filter(i => !board[i]);
+            if (availableCorners.length > 0) {
+                return availableCorners[Math.floor(Math.random() * availableCorners.length)];
+            }
+            
+            // Take any
+            return getRandomMove();
+        }
+
+        function checkWinnerForPlayer(player) {
+            return winPatterns.some(pattern => 
+                pattern.every(index => board[index] === player)
+            );
+        }
+
+        function checkWinner() {
+            const cells = document.querySelectorAll('.cell');
+            
+            for (let pattern of winPatterns) {
+                const [a, b, c] = pattern;
+                if (board[a] && board[a] === board[b] && board[a] === board[c]) {
+                    gameActive = false;
+                    cells[a].classList.add('winning');
+                    cells[b].classList.add('winning');
+                    cells[c].classList.add('winning');
+                    
+                    scores[board[a]]++;
+                    updateScores();
+                    updateStatus(`${board[a]} Wins! 🎉`);
+                    return true;
+                }
+            }
+            
+            if (board.every(cell => cell)) {
+                gameActive = false;
+                scores.tie++;
+                updateScores();
+                updateStatus("It's a Tie! 🤝");
+                return true;
+            }
+            
+            return false;
+        }
+
+        function updateStatus(message) {
+            const statusEl = document.getElementById('statusMessage');
+            if (message) {
+                statusEl.textContent = message;
+            } else {
+                const modeText = gameMode === '2player' ? 'Player' : (currentPlayer === 'X' ? 'Your' : 'AI');
+                statusEl.textContent = `${modeText} ${currentPlayer}'s Turn`;
+            }
+        }
+
+        function updateScores() {
+            document.getElementById('scoreX').textContent = scores.X;
+            document.getElementById('scoreO').textContent = scores.O;
+            document.getElementById('scoreTie').textContent = scores.tie;
+        }
+
+        function resetGame() {
+            board.fill(null);
+            currentPlayer = 'X';
+            gameActive = gameMode !== null;
+            initBoard();
+            updateStatus();
+        }
+
+        function showTutorial() {
+            document.getElementById('tutorialModal').classList.add('show');
+        }
+
+        function closeTutorial() {
+            document.getElementById('tutorialModal').classList.remove('show');
+        }
+
+        // Initialize
+        initBoard();
+        updateScores();
+    </script>
+</body>
+</html>

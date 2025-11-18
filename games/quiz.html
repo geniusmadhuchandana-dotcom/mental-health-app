@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mental Health Quiz - Mental Health Games</title>
+    <link rel="stylesheet" href="../styles.css">
+    <style>
+        .quiz-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .quiz-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin: 2rem 0;
+        }
+
+        .quiz-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+        }
+
+        .question {
+            font-size: 1.3rem;
+            margin-bottom: 2rem;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .option-btn {
+            padding: 1.2rem;
+            border: 2px solid #667eea;
+            background: white;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1rem;
+            text-align: left;
+        }
+
+        .option-btn:hover {
+            background: #f0f7ff;
+            transform: translateX(5px);
+        }
+
+        .option-btn.selected {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .option-btn.correct {
+            background: #28a745;
+            color: white;
+            border-color: #28a745;
+        }
+
+        .option-btn.incorrect {
+            background: #dc3545;
+            color: white;
+            border-color: #dc3545;
+        }
+
+        .option-btn:disabled {
+            cursor: not-allowed;
+        }
+
+        .controls {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 2rem 0;
+        }
+
+        .btn {
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 1rem;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.3s;
+        }
+
+        .score-display {
+            text-align: center;
+            font-size: 1.2rem;
+            color: #666;
+            margin-bottom: 1rem;
+        }
+
+        .results-card {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: 15px;
+            text-align: center;
+            margin: 2rem 0;
+        }
+
+        .results-card h2 {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        .results-score {
+            font-size: 3rem;
+            font-weight: bold;
+            margin: 1rem 0;
+        }
+
+        .quiz-selector {
+            text-align: center;
+            margin: 2rem 0;
+        }
+
+        .quiz-selector select {
+            padding: 0.8rem;
+            font-size: 1rem;
+            border-radius: 8px;
+            border: 2px solid #667eea;
+            background: white;
+            cursor: pointer;
+            min-width: 300px;
+        }
+
+        .explanation {
+            background: #f0f7ff;
+            border-left: 4px solid #667eea;
+            padding: 1rem;
+            border-radius: 5px;
+            margin-top: 1rem;
+            display: none;
+        }
+
+        .explanation.show {
+            display: block;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>🧠 Mental Health Quiz</h1>
+        <p>Test your knowledge and learn about mental wellness</p>
+    </header>
+
+    <main>
+        <div class="quiz-container">
+            <div class="quiz-selector">
+                <label for="quizSelect"><strong>Choose Quiz Topic:</strong></label>
+                <select id="quizSelect" onchange="changeQuiz()">
+                    <option value="basics">Mental Health Basics</option>
+                    <option value="coping">Coping Strategies</option>
+                    <option value="selfcare">Self-Care Practices</option>
+                    <option value="myths">Mental Health Myths</option>
+                </select>
+            </div>
+
+            <div id="quizArea" class="quiz-card">
+                <div class="quiz-header">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressBar" style="width: 0%"></div>
+                    </div>
+                    <div class="score-display">
+                        Question <span id="currentQ">1</span> of <span id="totalQ">10</span> | 
+                        Score: <span id="score">0</span>
+                    </div>
+                </div>
+
+                <div id="questionArea">
+                    <div class="question" id="questionText"></div>
+                    <div class="options" id="optionsArea"></div>
+                    <div class="explanation" id="explanation"></div>
+                </div>
+
+                <div class="controls">
+                    <button class="btn btn-primary" id="nextBtn" onclick="nextQuestion()" disabled>Next Question →</button>
+                </div>
+            </div>
+
+            <div id="resultsArea" class="hidden">
+                <div class="results-card">
+                    <h2>Quiz Complete! 🎉</h2>
+                    <div class="results-score" id="finalScore">0/10</div>
+                    <p id="resultMessage"></p>
+                </div>
+                <div class="controls">
+                    <button class="btn btn-primary" onclick="restartQuiz()">🔄 Try Again</button>
+                    <button class="btn btn-primary" onclick="changeQuiz()">📚 New Topic</button>
+                    <a href="../index.html" class="btn btn-primary">← Back to Home</a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="../app.js"></script>
+    <script>
+        const quizzes = {
+            basics: [
+                {
+                    q: "What percentage of people experience mental health challenges in their lifetime?",
+                    options: ["10%", "25%", "50%", "75%"],
+                    correct: 2,
+                    explanation: "About 50% of people will experience a mental health challenge at some point in their lives."
+                },
+                {
+                    q: "Which of the following is NOT a sign of good mental health?",
+                    options: ["Feeling happy all the time", "Managing stress effectively", "Having meaningful relationships", "Adapting to change"],
+                    correct: 0,
+                    explanation: "It's normal to experience a range of emotions. Good mental health doesn't mean being happy all the time."
+                },
+                {
+                    q: "Mental health and mental illness are:",
+                    options: ["The same thing", "Different concepts", "Only important for adults", "Not related to physical health"],
+                    correct: 1,
+                    explanation: "Mental health is about overall wellbeing, while mental illness is a diagnosable condition. You can have good mental health while managing illness."
+                },
+                {
+                    q: "What is the first step in improving mental health?",
+                    options: ["Ignore problems", "Acknowledge feelings", "Avoid others", "Work harder"],
+                    correct: 1,
+                    explanation: "Acknowledging and accepting your feelings is the first step toward better mental health."
+                },
+                {
+                    q: "How much sleep do adults need for optimal mental health?",
+                    options: ["4-5 hours", "6-7 hours", "7-9 hours", "10-12 hours"],
+                    correct: 2,
+                    explanation: "Most adults need 7-9 hours of quality sleep for optimal mental and physical health."
+                },
+                {
+                    q: "Which activity has been proven to reduce anxiety and depression?",
+                    options: ["Regular exercise", "Watching TV", "Drinking caffeine", "Skipping meals"],
+                    correct: 0,
+                    explanation: "Regular physical activity releases endorphins and has been shown to reduce symptoms of anxiety and depression."
+                },
+                {
+                    q: "Seeking help for mental health is a sign of:",
+                    options: ["Weakness", "Strength", "Failure", "Giving up"],
+                    correct: 1,
+                    explanation: "Seeking help shows self-awareness and courage. It's a sign of strength, not weakness."
+                },
+                {
+                    q: "Which of these is a healthy coping mechanism?",
+                    options: ["Substance use", "Talking to someone", "Isolating yourself", "Ignoring feelings"],
+                    correct: 1,
+                    explanation: "Talking to someone you trust is a healthy way to process emotions and get support."
+                },
+                {
+                    q: "Mindfulness meditation can help with:",
+                    options: ["Only physical pain", "Anxiety and stress", "Nothing proven", "Making you sleepy"],
+                    correct: 1,
+                    explanation: "Research shows mindfulness meditation effectively reduces anxiety, stress, and improves overall wellbeing."
+                },
+                {
+                    q: "What role does social connection play in mental health?",
+                    options: ["No role", "Minor role", "Major protective factor", "Only for extroverts"],
+                    correct: 2,
+                    explanation: "Strong social connections are a major protective factor for mental health and overall wellbeing."
+                }
+            ],
+            coping: [
+                {
+                    q: "What is the 5-4-3-2-1 technique used for?",
+                    options: ["Exercise", "Grounding/calming", "Counting sheep", "Time management"],
+                    correct: 1,
+                    explanation: "The 5-4-3-2-1 technique uses your senses to ground you in the present moment and reduce anxiety."
+                },
+                {
+                    q: "Box breathing involves breathing in a pattern of:",
+                    options: ["In 2, out 2", "In 4, hold 4, out 4, hold 4", "In 10, out 10", "Random breathing"],
+                    correct: 1,
+                    explanation: "Box breathing (4-4-4-4) helps calm the nervous system and reduce stress."
+                },
+                {
+                    q: "Journaling helps mental health by:",
+                    options: ["Wasting time", "Processing emotions", "Making you sad", "Nothing"],
+                    correct: 1,
+                    explanation: "Writing helps process emotions, gain clarity, and reduce stress."
+                },
+                {
+                    q: "When you're overwhelmed, what should you do first?",
+                    options: ["Panic", "Take a break", "Work harder", "Give up"],
+                    correct: 1,
+                    explanation: "Taking a break allows you to reset, breathe, and approach the situation more calmly."
+                },
+                {
+                    q: "Physical exercise helps mental health by releasing:",
+                    options: ["Toxins", "Endorphins", "Adrenaline only", "Nothing"],
+                    correct: 1,
+                    explanation: "Exercise releases endorphins, natural mood boosters that reduce pain and stress."
+                },
+                {
+                    q: "Progressive muscle relaxation involves:",
+                    options: ["Tensing and releasing muscles", "Running", "Sleeping", "Yelling"],
+                    correct: 0,
+                    explanation: "This technique reduces physical tension by systematically tensing and releasing muscle groups."
+                },
+                {
+                    q: "A healthy way to deal with anger is:",
+                    options: ["Bottle it up", "Lash out", "Physical activity", "Ignore it"],
+                    correct: 2,
+                    explanation: "Physical activity is a healthy outlet for anger, helping release tension safely."
+                },
+                {
+                    q: "Setting boundaries is important for:",
+                    options: ["Being mean", "Self-care", "Isolation", "Selfishness"],
+                    correct: 1,
+                    explanation: "Healthy boundaries protect your energy and wellbeing. They're essential for self-care."
+                },
+                {
+                    q: "When anxious, focusing on what you can control:",
+                    options: ["Makes it worse", "Helps reduce anxiety", "Doesn't matter", "Is impossible"],
+                    correct: 1,
+                    explanation: "Focusing on controllable factors reduces helplessness and anxiety."
+                },
+                {
+                    q: "Gratitude practice has been shown to:",
+                    options: ["Make you naive", "Improve mood", "Cause problems", "Waste time"],
+                    correct: 1,
+                    explanation: "Regular gratitude practice rewires your brain to notice positives and improves overall mood."
+                }
+            ],
+            selfcare: [
+                {
+                    q: "Self-care is:",
+                    options: ["Selfish", "Essential for wellbeing", "A luxury", "Only for weekends"],
+                    correct: 1,
+                    explanation: "Self-care is essential maintenance for your physical, mental, and emotional health."
+                },
+                {
+                    q: "How often should you practice self-care?",
+                    options: ["Never", "Only when stressed", "Daily", "Once a month"],
+                    correct: 2,
+                    explanation: "Self-care should be a daily practice, not just a response to crisis."
+                },
+                {
+                    q: "Which is an example of emotional self-care?",
+                    options: ["Ignoring feelings", "Acknowledging emotions", "Staying busy", "Avoiding people"],
+                    correct: 1,
+                    explanation: "Emotional self-care involves recognizing and honoring your feelings."
+                },
+                {
+                    q: "Digital detox means:",
+                    options: ["Cleaning your phone", "Taking breaks from screens", "Buying new devices", "Using more apps"],
+                    correct: 1,
+                    explanation: "Regular breaks from screens help reduce stress and improve sleep."
+                },
+                {
+                    q: "Saying 'no' to commitments is:",
+                    options: ["Rude", "A form of self-care", "Lazy", "Impossible"],
+                    correct: 1,
+                    explanation: "Saying no protects your time and energy, preventing burnout."
+                },
+                {
+                    q: "Hydration affects:",
+                    options: ["Only physical health", "Mood and cognition", "Nothing important", "Only athletes"],
+                    correct: 1,
+                    explanation: "Proper hydration affects mood, concentration, and overall brain function."
+                },
+                {
+                    q: "A bedtime routine helps with:",
+                    options: ["Wasting time", "Better sleep quality", "Staying awake", "Nothing"],
+                    correct: 1,
+                    explanation: "Consistent bedtime routines signal your body to prepare for restful sleep."
+                },
+                {
+                    q: "Spending time in nature:",
+                    options: ["Is pointless", "Reduces stress", "Makes you sick", "Wastes time"],
+                    correct: 1,
+                    explanation: "Nature exposure reduces cortisol (stress hormone) and improves mental wellbeing."
+                },
+                {
+                    q: "Social self-care involves:",
+                    options: ["Avoiding everyone", "Nurturing relationships", "Only online contact", "Large parties only"],
+                    correct: 1,
+                    explanation: "Maintaining meaningful connections is vital for emotional health."
+                },
+                {
+                    q: "Creative activities like art or music:",
+                    options: ["Are only for artists", "Benefit everyone's mental health", "Are childish", "Waste time"],
+                    correct: 1,
+                    explanation: "Creative expression is therapeutic for everyone, regardless of skill level."
+                }
+            ],
+            myths: [
+                {
+                    q: "Mental health problems are rare.",
+                    options: ["True", "False"],
+                    correct: 1,
+                    explanation: "FALSE: Mental health challenges affect about 1 in 5 people each year."
+                },
+                {
+                    q: "People with mental illness are violent and dangerous.",
+                    options: ["True", "False"],
+                    correct: 1,
+                    explanation: "FALSE: This is a harmful stereotype. People with mental illness are more likely to be victims than perpetrators."
+                },
+                {
+                    q: "Children don't experience mental health problems.",
+                    options: ["True", "False"],
+                    correct: 1,
+                    explanation: "FALSE: Half of all mental health conditions start by age 14. Children can and do experience mental health challenges."
+                },
+                {
+                    q: "Mental health problems are a sign of weakness.",
+                    options: ["True", "False"],
+                    correct: 1,
+                    explanation: "FALSE: Mental health conditions are medical conditions, not character flaws or signs of weakness."
+                },
+                {
+                    q: "You can just 'snap out of' depression.",
+                    options: ["True", "False"],
+                    correct: 1,
+                    explanation: "FALSE: Depression is a serious condition that requires proper treatment and support."
+                },
+                {
+                    q: "Therapy is only for people with serious problems.",
+                    options: ["True", "False"],
+                    correct: 1,
+                    explanation: "FALSE: Therapy can benefit anyone working on personal growth, stress, relationships, or life transitions."
+                },
+                {
+                    q: "Mental illness is caused by personal weakness.",
+                    options: ["True", "False"],
+                    correct: 1,
+                    explanation: "FALSE: Mental illness results from complex interactions of genetics, biology, environment, and life experiences."
+                },
+                {
+                    q: "You can tell if someone has a mental health problem by looking at them.",
+                    options: ["True", "False"],
+                    correct: 1,
+                    explanation: "FALSE: Mental health conditions are not visible. You cannot tell by appearance."
+                },
+                {
+                    q: "Taking medication for mental health means you'll need it forever.",
+                    options: ["True", "False"],
+                    correct: 1,
+                    explanation: "FALSE: Many people use medication temporarily. Treatment plans are individualized."
+                },
+                {
+                    q: "People with mental illness can't work or be productive.",
+                    options: ["True", "False"],
+                    correct: 1,
+                    explanation: "FALSE: With proper support and treatment, people with mental health conditions lead full, productive lives."
+                }
+            ]
+        };
+
+        let currentQuiz = 'basics';
+        let currentQuestion = 0;
+        let score = 0;
+        let answered = false;
+
+        function loadQuestion() {
+            const quiz = quizzes[currentQuiz];
+            const q = quiz[currentQuestion];
+            
+            document.getElementById('questionText').textContent = q.q;
+            document.getElementById('currentQ').textContent = currentQuestion + 1;
+            document.getElementById('totalQ').textContent = quiz.length;
+            document.getElementById('score').textContent = score;
+            
+            const progress = ((currentQuestion + 1) / quiz.length) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+            
+            const optionsArea = document.getElementById('optionsArea');
+            optionsArea.innerHTML = q.options.map((option, index) => `
+                <button class="option-btn" onclick="selectAnswer(${index})">${option}</button>
+            `).join('');
+            
+            document.getElementById('explanation').classList.remove('show');
+            document.getElementById('nextBtn').disabled = true;
+            answered = false;
+        }
+
+        function selectAnswer(index) {
+            if (answered) return;
+            
+            answered = true;
+            const quiz = quizzes[currentQuiz];
+            const q = quiz[currentQuestion];
+            const buttons = document.querySelectorAll('.option-btn');
+            
+            buttons.forEach((btn, i) => {
+                btn.disabled = true;
+                if (i === q.correct) {
+                    btn.classList.add('correct');
+                } else if (i === index) {
+                    btn.classList.add('incorrect');
+                }
+            });
+            
+            if (index === q.correct) {
+                score++;
+                document.getElementById('score').textContent = score;
+            }
+            
+            const explanation = document.getElementById('explanation');
+            explanation.textContent = q.explanation;
+            explanation.classList.add('show');
+            
+            document.getElementById('nextBtn').disabled = false;
+        }
+
+        function nextQuestion() {
+            const quiz = quizzes[currentQuiz];
+            currentQuestion++;
+            
+            if (currentQuestion < quiz.length) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            document.getElementById('quizArea').classList.add('hidden');
+            document.getElementById('resultsArea').classList.remove('hidden');
+            
+            const quiz = quizzes[currentQuiz];
+            const percentage = (score / quiz.length) * 100;
+            
+            document.getElementById('finalScore').textContent = `${score}/${quiz.length}`;
+            
+            let message = '';
+            if (percentage >= 90) message = "Excellent! You're a mental health expert! 🌟";
+            else if (percentage >= 70) message = "Great job! You know your stuff! 💪";
+            else if (percentage >= 50) message = "Good effort! Keep learning! 📚";
+            else message = "Nice try! Review the material and try again! 🎯";
+            
+            document.getElementById('resultMessage').textContent = message;
+        }
+
+        function restartQuiz() {
+            currentQuestion = 0;
+            score = 0;
+            answered = false;
+            
+            document.getElementById('quizArea').classList.remove('hidden');
+            document.getElementById('resultsArea').classList.add('hidden');
+            
+            loadQuestion();
+        }
+
+        function changeQuiz() {
+            currentQuiz = document.getElementById('quizSelect').value;
+            restartQuiz();
+        }
+
+        // Initialize
+        loadQuestion();
+    </script>
+</body>
+</html>

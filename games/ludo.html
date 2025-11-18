@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ludo - Mental Health Games</title>
+    <link rel="stylesheet" href="../styles.css">
+    <style>
+        .game-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .board-container {
+            display: grid;
+            place-items: center;
+            margin: 2rem 0;
+        }
+
+        .ludo-board {
+            display: grid;
+            grid-template-columns: repeat(15, 40px);
+            grid-template-rows: repeat(15, 40px);
+            gap: 0;
+            background: white;
+            padding: 10px;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .cell {
+            width: 40px;
+            height: 40px;
+            border: 1px solid #ddd;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            position: relative;
+        }
+
+        .home-area {
+            background: #f8f9fa;
+        }
+
+        .home-red { background: #ffcccb; }
+        .home-blue { background: #add8e6; }
+        .home-green { background: #90ee90; }
+        .home-yellow { background: #ffffe0; }
+
+        .path-cell {
+            background: white;
+            cursor: pointer;
+        }
+
+        .safe-cell {
+            background: #e8f4f8;
+        }
+
+        .path-red { background: #ffe6e6; }
+        .path-blue { background: #e6f3ff; }
+        .path-green { background: #e6ffe6; }
+        .path-yellow { background: #fffee6; }
+
+        .token {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: 3px solid #333;
+            position: absolute;
+            z-index: 10;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 0.7rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+        }
+        
+        .token:hover {
+            transform: scale(1.2);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+        }
+        
+        .token.movable {
+            animation: bounce 0.6s ease-in-out infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        .token-red { background: #ff4444; }
+        .token-blue { background: #4444ff; }
+        .token-green { background: #44ff44; color: #333; }
+        .token-yellow { background: #ffff44; color: #333; }
+
+        .dice-container {
+            text-align: center;
+            margin: 2rem 0;
+        }
+
+        .dice {
+            width: 80px;
+            height: 80px;
+            background: white;
+            border: 3px solid #333;
+            border-radius: 15px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .dice:hover {
+            transform: scale(1.1);
+        }
+
+        .dice.rolling {
+            animation: roll 0.5s ease-in-out;
+        }
+
+        @keyframes roll {
+            0%, 100% { transform: rotate(0deg) scale(1); }
+            25% { transform: rotate(90deg) scale(1.2); }
+            50% { transform: rotate(180deg) scale(1); }
+            75% { transform: rotate(270deg) scale(1.2); }
+        }
+        
+        .dice:active {
+            transform: scale(0.95);
+        }
+
+        .status-box {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            text-align: center;
+            margin: 2rem 0;
+        }
+
+        .message {
+            font-size: 1.2rem;
+            color: #333;
+            margin: 1rem 0;
+        }
+
+        .current-turn {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin: 1rem 0;
+        }
+
+        .controls {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 2rem 0;
+        }
+
+        .btn {
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+
+        .game-over {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: 10px;
+        }
+
+        .instructions {
+            background: #f8f9fa;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+        }
+
+        .instructions h3 {
+            color: #667eea;
+            margin-bottom: 0.5rem;
+        }
+
+        /* Tutorial Modal Styles */
+        .tutorial-modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.8);
+            overflow-y: auto;
+        }
+
+        .tutorial-modal.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        .tutorial-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            max-width: 700px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+            box-shadow: 0 10px 50px rgba(0,0,0,0.5);
+        }
+
+        .close-tutorial {
+            position: absolute;
+            right: 1rem;
+            top: 1rem;
+            font-size: 2rem;
+            cursor: pointer;
+            color: #999;
+            transition: color 0.3s;
+        }
+
+        .close-tutorial:hover {
+            color: #333;
+        }
+
+        .tutorial-content h2 {
+            color: #667eea;
+            margin-bottom: 1rem;
+        }
+
+        .tutorial-step {
+            margin: 1.5rem 0;
+            padding: 1rem;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .tutorial-step h3 {
+            color: #333;
+            margin-bottom: 0.5rem;
+        }
+
+        .step-number {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 30px;
+            height: 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 50%;
+            font-weight: bold;
+            margin-right: 0.5rem;
+        }
+
+        .token-demo {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: 3px solid #333;
+            margin: 0 0.25rem;
+            font-weight: bold;
+            color: white;
+            font-size: 0.7rem;
+        }
+
+        .benefit-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin: 1.5rem 0;
+        }
+
+        .benefit-box h4 {
+            margin-top: 0;
+        }
+
+        .quick-guide {
+            background: #fff9c4;
+            border-left: 4px solid #ffd600;
+            padding: 1rem;
+            border-radius: 5px;
+            margin: 1rem 0;
+        }
+
+        .quick-guide h4 {
+            color: #f57c00;
+            margin-top: 0;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>🎲 Ludo</h1>
+        <p>Race your tokens to home!</p>
+    </header>
+
+    <main>
+        <div class="game-container">
+            <div class="quick-guide">
+                <h4>⚡ Quick Start</h4>
+                <p><strong>1.</strong> Click "New Game" to start playing</p>
+                <p><strong>2.</strong> Click the dice to roll - get 6 to bring token out</p>
+                <p><strong>3.</strong> Click your token to move it the number shown on dice</p>
+                <p><strong>4.</strong> <a href="#" onclick="showTutorial(); return false;" style="color: #667eea; font-weight: bold;">View Full Tutorial →</a></p>
+            </div>
+
+            <div class="status-box">
+                <div class="current-turn" id="currentTurn">Click "New Game" to start!</div>
+                <div class="message" id="message"></div>
+                
+                <div class="dice-container">
+                    <div class="dice" id="dice" onclick="rollDice()">🎲</div>
+                    <p id="diceResult"></p>
+                </div>
+
+                <div id="gameOverBox" class="game-over" style="display: none;">
+                    <h2 id="winnerText"></h2>
+                </div>
+            </div>
+
+            <div class="board-container">
+                <div class="ludo-board" id="board"></div>
+            </div>
+
+            <div class="controls">
+                <button class="btn btn-primary" onclick="newGame()">🎮 New Game</button>
+                <button class="btn btn-primary" onclick="showTutorial()">❓ How to Play</button>
+                <a href="../index.html" class="btn btn-primary">← Back to Home</a>
+            </div>
+        </div>
+    </main>
+
+    <!-- Tutorial Modal -->
+    <div class="tutorial-modal" id="tutorialModal">
+        <div class="tutorial-content">
+            <span class="close-tutorial" onclick="closeTutorial()">×</span>
+            <h2>🎲 How to Play Ludo</h2>
+            
+            <div class="tutorial-step">
+                <h3>🎯 Objective</h3>
+                <p>Be the first player to move all 4 of your tokens from your home area, around the board, and into the center finish zone!</p>
+            </div>
+
+            <div class="tutorial-step">
+                <h3><span class="step-number">1</span> The Players</h3>
+                <p>This version is a 2-player game: <strong>You (Red)</strong> vs <strong>Computer (Blue)</strong></p>
+                <p>Each player has 4 tokens:</p>
+                <p><span class="token-demo token-red">1</span><span class="token-demo token-red">2</span><span class="token-demo token-red">3</span><span class="token-demo token-red">4</span> <strong>Red tokens</strong> (You)</p>
+                <p><span class="token-demo token-blue">1</span><span class="token-demo token-blue">2</span><span class="token-demo token-blue">3</span><span class="token-demo token-blue">4</span> <strong>Blue tokens</strong> (Computer)</p>
+            </div>
+
+            <div class="tutorial-step">
+                <h3><span class="step-number">2</span> Starting the Game</h3>
+                <p><strong>All tokens start in HOME:</strong> The colored corner area</p>
+                <p><strong>Roll the Dice:</strong> Click the dice to roll (1-6)</p>
+                <p><strong>Getting Out:</strong> You MUST roll a <strong>6</strong> to bring a token out of home onto the board</p>
+                <p><strong>Extra Turn:</strong> When you roll a 6, you get to roll again!</p>
+            </div>
+
+            <div class="tutorial-step">
+                <h3><span class="step-number">3</span> Moving Your Tokens</h3>
+                <p><strong>Roll Dice:</strong> Click the dice to see your number</p>
+                <p><strong>Select Token:</strong> Click one of your red tokens to move it</p>
+                <p><strong>Move Spaces:</strong> Token moves forward by the number shown on dice</p>
+                <p><strong>One Token Per Turn:</strong> You can only move one token with each dice roll</p>
+            </div>
+
+            <div class="tutorial-step">
+                <h3><span class="step-number">4</span> Capturing Opponents</h3>
+                <p><strong>Land on Enemy:</strong> If you land exactly on a blue token's space, it gets captured!</p>
+                <p><strong>Send Home:</strong> Captured token returns to opponent's home area</p>
+                <p><strong>They Start Over:</strong> Opponent must roll 6 again to bring it back out</p>
+                <p><strong>Safe Spots:</strong> Light blue squares are safe - tokens can't be captured there</p>
+            </div>
+
+            <div class="tutorial-step">
+                <h3><span class="step-number">5</span> Winning the Game</h3>
+                <p><strong>Reach the Path:</strong> Follow the red path toward the center</p>
+                <p><strong>Enter Home Stretch:</strong> Red tokens take the red path to center</p>
+                <p><strong>Exact Number:</strong> Must roll EXACT number to enter center finish zone</p>
+                <p><strong>Victory:</strong> First to get all 4 tokens to center wins!</p>
+            </div>
+
+            <div class="tutorial-step">
+                <h3>💡 Winning Strategies</h3>
+                <p><strong>Get Tokens Out Early:</strong> Bring multiple tokens onto board when you roll 6s</p>
+                <p><strong>Spread the Risk:</strong> Don't keep all tokens in one area</p>
+                <p><strong>Use Safe Spots:</strong> Park on light blue squares when possible</p>
+                <p><strong>Block Opponents:</strong> Occupy spaces near opponent's home path</p>
+                <p><strong>Capture Aggressively:</strong> Send opponent tokens home to slow them down</p>
+                <p><strong>Plan Ahead:</strong> Think about where each dice number would move you</p>
+                <p><strong>Protect Leaders:</strong> Keep tokens that are far ahead safe from capture</p>
+            </div>
+
+            <div class="benefit-box">
+                <h4>🧠 Brain Benefits</h4>
+                <p><strong>✓ Strategic Planning:</strong> Decide which token to move each turn</p>
+                <p><strong>✓ Risk Assessment:</strong> Weigh capturing vs. safety</p>
+                <p><strong>✓ Probability Thinking:</strong> Calculate odds of rolling needed numbers</p>
+                <p><strong>✓ Spatial Awareness:</strong> Track multiple tokens around board</p>
+                <p><strong>✓ Patience:</strong> Wait for right opportunities</p>
+                <p><strong>✓ Decision Making:</strong> Choose best move under uncertainty</p>
+                <p><strong>✓ Adaptability:</strong> Adjust strategy based on dice rolls</p>
+            </div>
+
+            <div class="tutorial-step">
+                <h3>🎮 Game Controls</h3>
+                <p><strong>Dice:</strong> Click to roll (when it's your turn)</p>
+                <p><strong>Tokens:</strong> Click your red token to move it</p>
+                <p><strong>New Game:</strong> Restart with fresh board</p>
+                <p><strong>Current Turn:</strong> Shows who's playing (Red/Blue)</p>
+                <p><strong>Dice Result:</strong> Displays number rolled</p>
+            </div>
+
+            <button class="btn btn-primary" onclick="closeTutorial()" style="margin-top: 1rem; width: 100%;">Got it! Let's Play</button>
+        </div>
+    </div>
+
+    <script>
+        function showTutorial() {
+            document.getElementById('tutorialModal').classList.add('show');
+        }
+
+        function closeTutorial() {
+            document.getElementById('tutorialModal').classList.remove('show');
+        }
+
+        const colors = ['red', 'blue'];
+        const tokenPositions = {
+            red: [-1, -1, -1, -1],
+            blue: [-1, -1, -1, -1]
+        };
+        
+        let currentPlayer = 'red';
+        let diceValue = 0;
+        let gameActive = false;
+        let canRoll = true;
+        
+        // Simplified path (52 cells around the board)
+        const pathLength = 52;
+
+        function createBoard() {
+            const board = document.getElementById('board');
+            board.innerHTML = '';
+            
+            // Simplified 15x15 Ludo board
+            for (let row = 0; row < 15; row++) {
+                for (let col = 0; col < 15; col++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'cell';
+                    cell.dataset.row = row;
+                    cell.dataset.col = col;
+                    
+                    // Home areas
+                    if (row < 6 && col < 6) {
+                        cell.classList.add('home-area', 'home-red');
+                    } else if (row < 6 && col > 8) {
+                        cell.classList.add('home-area', 'home-blue');
+                    } else if (row > 8 && col < 6) {
+                        cell.classList.add('home-area', 'home-green');
+                    } else if (row > 8 && col > 8) {
+                        cell.classList.add('home-area', 'home-yellow');
+                    } else {
+                        cell.classList.add('path-cell');
+                    }
+                    
+                    board.appendChild(cell);
+                }
+            }
+            
+            renderTokens();
+        }
+
+        function renderTokens() {
+            // Clear existing tokens
+            document.querySelectorAll('.token').forEach(t => t.remove());
+            
+            colors.forEach(color => {
+                tokenPositions[color].forEach((pos, index) => {
+                    const token = document.createElement('div');
+                    token.className = `token token-${color}`;
+                    token.textContent = index + 1;
+                    token.onclick = () => moveToken(color, index);
+                    
+                    if (pos === -1) {
+                        // Token in home
+                        const homeRow = color === 'red' ? 2 : 2;
+                        const homeCol = color === 'red' ? 2 + index : 11 + index;
+                        const cell = document.querySelector(`[data-row="${homeRow}"][data-col="${homeCol}"]`);
+                        if (cell) cell.appendChild(token);
+                    } else if (pos < pathLength) {
+                        // Token on path
+                        const coords = getPathCoordinates(color, pos);
+                        const cell = document.querySelector(`[data-row="${coords.row}"][data-col="${coords.col}"]`);
+                        if (cell) cell.appendChild(token);
+                    } else {
+                        // Token finished
+                        const finishRow = 7;
+                        const finishCol = 7;
+                        const cell = document.querySelector(`[data-row="${finishRow}"][data-col="${finishCol}"]`);
+                        if (cell) cell.appendChild(token);
+                    }
+                });
+            });
+        }
+
+        function getPathCoordinates(color, position) {
+            // Simplified path around the board edges
+            const startOffsets = { red: 0, blue: 13 };
+            const adjustedPos = (position + startOffsets[color]) % pathLength;
+            
+            // Map position to coordinates (simplified)
+            if (adjustedPos < 6) {
+                return { row: 6, col: adjustedPos };
+            } else if (adjustedPos < 12) {
+                return { row: adjustedPos - 6, col: 6 };
+            } else if (adjustedPos < 18) {
+                return { row: 0, col: 6 + (adjustedPos - 12) };
+            } else if (adjustedPos < 24) {
+                return { row: adjustedPos - 18, col: 14 };
+            } else if (adjustedPos < 30) {
+                return { row: 8, col: 14 - (adjustedPos - 24) };
+            } else if (adjustedPos < 36) {
+                return { row: 8 + (adjustedPos - 30), col: 8 };
+            } else if (adjustedPos < 42) {
+                return { row: 14, col: 8 - (adjustedPos - 36) };
+            } else {
+                return { row: 14 - (adjustedPos - 42), col: 0 };
+            }
+        }
+
+        function rollDice() {
+            if (!gameActive || !canRoll) return;
+            
+            const dice = document.getElementById('dice');
+            dice.classList.add('rolling');
+            canRoll = false;
+            
+            setTimeout(() => {
+                diceValue = Math.floor(Math.random() * 6) + 1;
+                dice.textContent = diceValue;
+                dice.classList.remove('rolling');
+                document.getElementById('diceResult').textContent = `Rolled: ${diceValue}`;
+                
+                setMessage(`${currentPlayer.toUpperCase()} rolled ${diceValue}. Click a token to move.`);
+                
+                // Check if any move is possible
+                const canMove = tokenPositions[currentPlayer].some((pos, i) => 
+                    canMoveToken(currentPlayer, i)
+                );
+                
+                if (!canMove) {
+                    setTimeout(() => {
+                        setMessage('No valid moves. Turn passes.');
+                        setTimeout(switchTurn, 1500);
+                    }, 1000);
+                }
+                
+                // AI turn
+                if (currentPlayer === 'blue') {
+                    setTimeout(aiMove, 1500);
+                }
+            }, 500);
+        }
+
+        function canMoveToken(color, index) {
+            const pos = tokenPositions[color][index];
+            
+            // Can bring out with a 6
+            if (pos === -1 && diceValue === 6) return true;
+            
+            // Can move if on board and won't exceed finish
+            if (pos >= 0 && pos < pathLength && pos + diceValue <= pathLength + 5) return true;
+            
+            return false;
+        }
+
+        function moveToken(color, index) {
+            if (color !== currentPlayer || !gameActive || canRoll) return;
+            
+            if (!canMoveToken(color, index)) {
+                setMessage('Invalid move!');
+                return;
+            }
+            
+            const pos = tokenPositions[color][index];
+            
+            if (pos === -1 && diceValue === 6) {
+                tokenPositions[color][index] = 0;
+                setMessage(`${color.toUpperCase()} token ${index + 1} enters the board!`);
+            } else if (pos >= 0) {
+                tokenPositions[color][index] += diceValue;
+                
+                // Check for capture
+                const newPos = tokenPositions[color][index];
+                colors.forEach(otherColor => {
+                    if (otherColor !== color) {
+                        tokenPositions[otherColor].forEach((otherPos, otherIndex) => {
+                            if (otherPos === newPos && newPos < pathLength) {
+                                tokenPositions[otherColor][otherIndex] = -1;
+                                setMessage(`${color.toUpperCase()} captured ${otherColor.toUpperCase()} token!`);
+                            }
+                        });
+                    }
+                });
+            }
+            
+            renderTokens();
+            
+            if (checkWin()) return;
+            
+            // Extra turn on rolling 6
+            if (diceValue === 6) {
+                setTimeout(() => {
+                    setMessage(`${currentPlayer.toUpperCase()} gets another turn!`);
+                    canRoll = true;
+                    if (currentPlayer === 'blue') {
+                        setTimeout(() => rollDice(), 1000);
+                    }
+                }, 1000);
+            } else {
+                setTimeout(switchTurn, 1500);
+            }
+        }
+
+        function aiMove() {
+            // Enhanced AI with strategic priorities
+            let moved = false;
+            
+            // Strategy 1: Try to bring out a token with 6
+            if (diceValue === 6) {
+                for (let i = 0; i < 4; i++) {
+                    if (tokenPositions.blue[i] === -1) {
+                        moveToken('blue', i);
+                        moved = true;
+                        break;
+                    }
+                }
+            }
+            
+            // Strategy 2: Look for capture opportunities
+            if (!moved) {
+                tokenPositions.blue.forEach((pos, i) => {
+                    if (canMoveToken('blue', i) && !moved) {
+                        const newPos = pos + diceValue;
+                        // Check if this move captures opponent
+                        if (tokenPositions.red.includes(newPos) && newPos < pathLength) {
+                            moveToken('blue', i);
+                            moved = true;
+                        }
+                    }
+                });
+            }
+            
+            // Strategy 3: Move token closest to finish
+            if (!moved) {
+                const movableTokens = [];
+                tokenPositions.blue.forEach((pos, i) => {
+                    if (canMoveToken('blue', i)) {
+                        movableTokens.push({ index: i, pos: pos });
+                    }
+                });
+                
+                if (movableTokens.length > 0) {
+                    // Sort by position (furthest first)
+                    movableTokens.sort((a, b) => b.pos - a.pos);
+                    moveToken('blue', movableTokens[0].index);
+                    moved = true;
+                }
+            }
+            
+            if (!moved) {
+                setMessage('🤖 AI cannot move - your turn!');
+                setTimeout(switchTurn, 1000);
+            }
+        }
+
+        function switchTurn() {
+            currentPlayer = currentPlayer === 'red' ? 'blue' : 'red';
+            canRoll = true;
+            diceValue = 0;
+            document.getElementById('dice').textContent = '🎲';
+            document.getElementById('diceResult').textContent = '';
+            updateTurnDisplay();
+            
+            if (currentPlayer === 'blue') {
+                setTimeout(() => rollDice(), 1000);
+            }
+        }
+
+        function checkWin() {
+            for (let color of colors) {
+                if (tokenPositions[color].every(pos => pos > pathLength)) {
+                    endGame(color);
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        function endGame(winner) {
+            gameActive = false;
+            const gameOverBox = document.getElementById('gameOverBox');
+            document.getElementById('winnerText').textContent = 
+                winner === 'red' ? '🎉 You Won!' : '🤖 AI Won!';
+            gameOverBox.style.display = 'block';
+        }
+
+        function updateTurnDisplay() {
+            const display = document.getElementById('currentTurn');
+            display.textContent = `${currentPlayer === 'red' ? '👤 Your' : '🤖 AI'} Turn`;
+            display.style.color = currentPlayer === 'red' ? '#ff4444' : '#4444ff';
+        }
+
+        function setMessage(msg) {
+            document.getElementById('message').textContent = msg;
+        }
+
+        function newGame() {
+            tokenPositions.red = [-1, -1, -1, -1];
+            tokenPositions.blue = [-1, -1, -1, -1];
+            currentPlayer = 'red';
+            diceValue = 0;
+            gameActive = true;
+            canRoll = true;
+            
+            document.getElementById('gameOverBox').style.display = 'none';
+            document.getElementById('dice').textContent = '🎲';
+            document.getElementById('diceResult').textContent = '';
+            
+            createBoard();
+            updateTurnDisplay();
+            setMessage('Roll the dice to start!');
+        }
+
+        // Initialize
+        createBoard();
+    </script>
+</body>
+</html>

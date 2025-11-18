@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feelopoly - Mental Health Games</title>
+    <link rel="stylesheet" href="../styles.css">
+    <style>
+        .game-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .board-container {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            margin-bottom: 2rem;
+        }
+
+        .game-board {
+            display: grid;
+            grid-template-columns: repeat(10, 1fr);
+            gap: 0.5rem;
+            background: white;
+            padding: 1rem;
+            border-radius: 10px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .board-space {
+            aspect-ratio: 1;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            padding: 0.3rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: white;
+            position: relative;
+        }
+
+        .board-space:hover {
+            transform: scale(1.05);
+            box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+        }
+
+        .board-space.current {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            border-color: #f5576c;
+            font-weight: bold;
+        }
+
+        .space-emoji {
+            font-size: 1.2rem;
+            margin-bottom: 0.2rem;
+        }
+
+        .player-token {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            width: 20px;
+            height: 20px;
+            background: #ffd700;
+            border-radius: 50%;
+            border: 2px solid white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+        }
+
+        .controls {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            align-items: center;
+            margin: 2rem 0;
+            flex-wrap: wrap;
+        }
+
+        .dice-container {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            text-align: center;
+        }
+
+        .dice {
+            font-size: 4rem;
+            margin: 1rem 0;
+            animation: shake 0.5s ease-in-out;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(-10deg); }
+            75% { transform: rotate(10deg); }
+        }
+
+        .btn {
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .feeling-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            margin: 2rem 0;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .feeling-card h3 {
+            color: #667eea;
+            margin-bottom: 1rem;
+        }
+
+        .feeling-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .feeling-btn {
+            padding: 1rem;
+            border: 2px solid #667eea;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1rem;
+        }
+
+        .feeling-btn:hover {
+            background: #667eea;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .stats-panel {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 1rem;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: #666;
+            margin-top: 0.3rem;
+        }
+
+        .message-box {
+            background: #f0f7ff;
+            border-left: 4px solid #667eea;
+            padding: 1rem;
+            border-radius: 5px;
+            margin: 1rem 0;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>🎲 Feelopoly</h1>
+        <p>A journey through emotions and self-discovery</p>
+    </header>
+
+    <main>
+        <div class="game-container">
+            <div class="stats-panel">
+                <h3>Game Progress</h3>
+                <div class="stat-grid">
+                    <div class="stat-item">
+                        <div class="stat-value" id="currentPosition">1</div>
+                        <div class="stat-label">Current Space</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="turnsPlayed">0</div>
+                        <div class="stat-label">Turns Played</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="feelingsExplored">0</div>
+                        <div class="stat-label">Feelings Explored</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="copingPoints">0</div>
+                        <div class="stat-label">Coping Points</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="board-container">
+                <div class="game-board" id="gameBoard"></div>
+            </div>
+
+            <div class="controls">
+                <div class="dice-container">
+                    <h3>Roll the Dice</h3>
+                    <div class="dice" id="diceDisplay">🎲</div>
+                    <button class="btn btn-primary" id="rollBtn" onclick="rollDice()">Roll Dice</button>
+                </div>
+            </div>
+
+            <div class="feeling-card hidden" id="feelingCard">
+                <h3 id="feelingTitle">How are you feeling?</h3>
+                <p id="feelingPrompt"></p>
+                <div class="feeling-options" id="feelingOptions"></div>
+            </div>
+
+            <div class="message-box hidden" id="messageBox"></div>
+
+            <div style="text-align: center; margin: 2rem 0;">
+                <button class="btn btn-primary" onclick="resetGame()" style="background: #f093fb;">🔄 New Game</button>
+                <a href="../index.html" class="btn btn-primary">← Back to Home</a>
+            </div>
+        </div>
+    </main>
+
+    <script src="../app.js"></script>
+    <script>
+        const boardSpaces = [
+            { emoji: '🏁', text: 'Start', type: 'start' },
+            { emoji: '😊', text: 'Joy', type: 'feeling' },
+            { emoji: '😰', text: 'Anxiety', type: 'feeling' },
+            { emoji: '💪', text: 'Strength', type: 'coping' },
+            { emoji: '😔', text: 'Sadness', type: 'feeling' },
+            { emoji: '🌟', text: 'Hope', type: 'coping' },
+            { emoji: '😠', text: 'Anger', type: 'feeling' },
+            { emoji: '🧘', text: 'Calm', type: 'coping' },
+            { emoji: '😨', text: 'Fear', type: 'feeling' },
+            { emoji: '💝', text: 'Love', type: 'feeling' },
+            { emoji: '🌈', text: 'Growth', type: 'bonus' },
+            { emoji: '😕', text: 'Confused', type: 'feeling' },
+            { emoji: '🎯', text: 'Focus', type: 'coping' },
+            { emoji: '😢', text: 'Grief', type: 'feeling' },
+            { emoji: '🌻', text: 'Gratitude', type: 'coping' },
+            { emoji: '😤', text: 'Frustrated', type: 'feeling' },
+            { emoji: '🎨', text: 'Creative', type: 'bonus' },
+            { emoji: '😌', text: 'Peace', type: 'coping' },
+            { emoji: '😖', text: 'Stressed', type: 'feeling' },
+            { emoji: '🌙', text: 'Rest', type: 'coping' },
+            { emoji: '🎊', text: 'Celebrate', type: 'bonus' },
+            { emoji: '😞', text: 'Lonely', type: 'feeling' },
+            { emoji: '🤝', text: 'Connect', type: 'coping' },
+            { emoji: '😟', text: 'Worried', type: 'feeling' },
+            { emoji: '🏆', text: 'Victory!', type: 'end' }
+        ];
+
+        const feelingPrompts = {
+            joy: { prompt: 'What brings you joy today?', options: ['Friends', 'Nature', 'Creativity', 'Helping Others'] },
+            anxiety: { prompt: 'What helps you manage anxiety?', options: ['Deep Breathing', 'Exercise', 'Talking', 'Meditation'] },
+            sadness: { prompt: 'How do you cope with sadness?', options: ['Journaling', 'Music', 'Crying', 'Support'] },
+            anger: { prompt: 'How do you release anger safely?', options: ['Exercise', 'Art', 'Talking', 'Time Out'] },
+            fear: { prompt: 'What makes you feel safe?', options: ['Loved Ones', 'Routine', 'Comfort Items', 'Prayer'] },
+            love: { prompt: 'Who do you appreciate today?', options: ['Family', 'Friends', 'Myself', 'Pets'] },
+            confused: { prompt: 'How do you handle confusion?', options: ['Ask for Help', 'Research', 'Wait', 'Write It Out'] },
+            grief: { prompt: 'How do you honor loss?', options: ['Memories', 'Rituals', 'Sharing', 'Creating'] },
+            frustrated: { prompt: 'What helps with frustration?', options: ['Break', 'Problem-Solve', 'Move', 'Accept'] },
+            stressed: { prompt: 'What reduces your stress?', options: ['Rest', 'Organization', 'Fun', 'Boundaries'] },
+            lonely: { prompt: 'How do you connect with others?', options: ['Call Someone', 'Join Group', 'Volunteer', 'Online'] },
+            worried: { prompt: 'What calms your worries?', options: ['Facts', 'Planning', 'Trust', 'Distraction'] }
+        };
+
+        let currentPosition = 0;
+        let turnsPlayed = 0;
+        let feelingsExplored = 0;
+        let copingPoints = 0;
+        let lastRoll = 0;
+
+        function initBoard() {
+            const board = document.getElementById('gameBoard');
+            board.innerHTML = boardSpaces.map((space, index) => `
+                <div class="board-space ${index === 0 ? 'current' : ''}" data-index="${index}">
+                    ${index === currentPosition ? '<div class="player-token">👤</div>' : ''}
+                    <div class="space-emoji">${space.emoji}</div>
+                    <div>${space.text}</div>
+                </div>
+            `).join('');
+        }
+
+        function rollDice() {
+            const roll = Math.floor(Math.random() * 6) + 1;
+            lastRoll = roll;
+            
+            // Animate dice
+            const diceDisplay = document.getElementById('diceDisplay');
+            const diceEmojis = ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
+            
+            let counter = 0;
+            const interval = setInterval(() => {
+                diceDisplay.textContent = diceEmojis[Math.floor(Math.random() * 6)];
+                counter++;
+                if (counter > 10) {
+                    clearInterval(interval);
+                    diceDisplay.textContent = diceEmojis[roll - 1];
+                    movePlayer(roll);
+                }
+            }, 100);
+
+            document.getElementById('rollBtn').disabled = true;
+        }
+
+        function movePlayer(steps) {
+            const newPosition = Math.min(currentPosition + steps, boardSpaces.length - 1);
+            
+            // Animate movement
+            let current = currentPosition;
+            const moveInterval = setInterval(() => {
+                if (current < newPosition) {
+                    current++;
+                    updateBoardDisplay(current);
+                } else {
+                    clearInterval(moveInterval);
+                    currentPosition = current;
+                    turnsPlayed++;
+                    updateStats();
+                    handleSpace();
+                }
+            }, 300);
+        }
+
+        function updateBoardDisplay(position) {
+            const spaces = document.querySelectorAll('.board-space');
+            spaces.forEach((space, index) => {
+                space.classList.remove('current');
+                const token = space.querySelector('.player-token');
+                if (token) token.remove();
+                
+                if (index === position) {
+                    space.classList.add('current');
+                    const newToken = document.createElement('div');
+                    newToken.className = 'player-token';
+                    newToken.textContent = '👤';
+                    space.appendChild(newToken);
+                }
+            });
+        }
+
+        function handleSpace() {
+            const space = boardSpaces[currentPosition];
+            const messageBox = document.getElementById('messageBox');
+            
+            if (space.type === 'feeling') {
+                showFeelingCard(space.text.toLowerCase());
+            } else if (space.type === 'coping') {
+                copingPoints += 10;
+                showMessage(`🌟 You gained a coping skill: ${space.text}! +10 points`, 'success');
+                setTimeout(() => {
+                    document.getElementById('rollBtn').disabled = false;
+                }, 2000);
+            } else if (space.type === 'bonus') {
+                copingPoints += 20;
+                showMessage(`🎉 Bonus space! ${space.text} - You earned +20 points!`, 'success');
+                setTimeout(() => {
+                    document.getElementById('rollBtn').disabled = false;
+                }, 2000);
+            } else if (space.type === 'end') {
+                showMessage(`🏆 Congratulations! You completed the emotional journey! Total score: ${copingPoints} points`, 'success');
+                document.getElementById('rollBtn').disabled = true;
+                saveGameStats();
+            } else {
+                document.getElementById('rollBtn').disabled = false;
+            }
+            
+            updateStats();
+        }
+
+        function showFeelingCard(feeling) {
+            const card = document.getElementById('feelingCard');
+            const prompt = feelingPrompts[feeling];
+            
+            if (!prompt) {
+                document.getElementById('rollBtn').disabled = false;
+                return;
+            }
+            
+            document.getElementById('feelingTitle').textContent = `Feeling: ${feeling.charAt(0).toUpperCase() + feeling.slice(1)}`;
+            document.getElementById('feelingPrompt').textContent = prompt.prompt;
+            
+            const optionsContainer = document.getElementById('feelingOptions');
+            optionsContainer.innerHTML = prompt.options.map(option => `
+                <button class="feeling-btn" onclick="selectFeeling('${option}')">${option}</button>
+            `).join('');
+            
+            card.classList.remove('hidden');
+        }
+
+        function selectFeeling(option) {
+            feelingsExplored++;
+            copingPoints += 5;
+            showMessage(`✨ You chose: ${option}. Great self-awareness! +5 points`, 'success');
+            document.getElementById('feelingCard').classList.add('hidden');
+            
+            setTimeout(() => {
+                document.getElementById('rollBtn').disabled = false;
+            }, 1500);
+            
+            updateStats();
+        }
+
+        function showMessage(text, type) {
+            const messageBox = document.getElementById('messageBox');
+            messageBox.textContent = text;
+            messageBox.classList.remove('hidden');
+            messageBox.style.background = type === 'success' ? '#d4edda' : '#f8d7da';
+            messageBox.style.borderColor = type === 'success' ? '#28a745' : '#dc3545';
+            
+            setTimeout(() => {
+                messageBox.classList.add('hidden');
+            }, 3000);
+        }
+
+        function updateStats() {
+            document.getElementById('currentPosition').textContent = currentPosition + 1;
+            document.getElementById('turnsPlayed').textContent = turnsPlayed;
+            document.getElementById('feelingsExplored').textContent = feelingsExplored;
+            document.getElementById('copingPoints').textContent = copingPoints;
+        }
+
+        function resetGame() {
+            currentPosition = 0;
+            turnsPlayed = 0;
+            feelingsExplored = 0;
+            copingPoints = 0;
+            lastRoll = 0;
+            
+            document.getElementById('rollBtn').disabled = false;
+            document.getElementById('feelingCard').classList.add('hidden');
+            document.getElementById('messageBox').classList.add('hidden');
+            document.getElementById('diceDisplay').textContent = '🎲';
+            
+            initBoard();
+            updateStats();
+        }
+
+        function saveGameStats() {
+            const stats = MHStorage.get(MHKeys.FEELOPOLY_STATS) || [];
+            stats.push({
+                date: new Date().toISOString(),
+                turns: turnsPlayed,
+                feelings: feelingsExplored,
+                points: copingPoints
+            });
+            MHStorage.set(MHKeys.FEELOPOLY_STATS, stats);
+        }
+
+        // Initialize game
+        initBoard();
+        updateStats();
+    </script>
+</body>
+</html>

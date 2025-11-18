@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sound Therapy - Mental Health Games</title>
+    <link rel="stylesheet" href="../styles.css">
+    <style>
+        .game-container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .sound-player {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 3rem;
+            border-radius: 20px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+            margin: 2rem 0;
+            text-align: center;
+        }
+
+        .visualizer {
+            width: 100%;
+            height: 150px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            margin: 2rem 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .wave {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            opacity: 0.3;
+        }
+
+        .wave-animation {
+            animation: wave-flow 3s ease-in-out infinite;
+        }
+
+        @keyframes wave-flow {
+            0%, 100% { 
+                transform: translateX(-25%);
+                opacity: 0.3;
+            }
+            50% { 
+                transform: translateX(25%);
+                opacity: 0.6;
+            }
+        }
+
+        .sound-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .sound-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            text-align: center;
+            transition: all 0.3s;
+            cursor: pointer;
+            border: 3px solid transparent;
+        }
+
+        .sound-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+        }
+
+        .sound-card.active {
+            border-color: #667eea;
+            background: linear-gradient(135deg, #f8f9ff 0%, #e8ecff 100%);
+        }
+
+        .sound-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .sound-card h3 {
+            color: #667eea;
+            margin-bottom: 0.5rem;
+        }
+
+        .sound-card p {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .volume-control {
+            margin: 2rem 0;
+        }
+
+        .volume-slider {
+            width: 100%;
+            max-width: 400px;
+            height: 8px;
+            border-radius: 5px;
+            background: rgba(255,255,255,0.3);
+            outline: none;
+            margin: 1rem auto;
+            display: block;
+        }
+
+        .volume-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            background: white;
+            cursor: pointer;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.3);
+        }
+
+        .volume-slider::-moz-range-thumb {
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            background: white;
+            cursor: pointer;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.3);
+            border: none;
+        }
+
+        .timer-section {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            margin: 2rem 0;
+            text-align: center;
+        }
+
+        .timer-display {
+            font-size: 3rem;
+            font-weight: bold;
+            color: #667eea;
+            margin: 1rem 0;
+        }
+
+        .timer-presets {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 1rem 0;
+        }
+
+        .preset-btn {
+            padding: 0.8rem 1.5rem;
+            border: 2px solid #667eea;
+            background: white;
+            color: #667eea;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .preset-btn:hover, .preset-btn.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .controls {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 2rem 0;
+        }
+
+        .btn {
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+
+        .btn-primary {
+            background: white;
+            color: #667eea;
+        }
+
+        .btn-primary:hover {
+            background: #f0f0f0;
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+        }
+
+        .instructions {
+            background: #f8f9fa;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+        }
+
+        .instructions h3 {
+            color: #667eea;
+            margin-bottom: 0.5rem;
+        }
+
+        .benefits {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin: 2rem 0;
+        }
+
+        .benefit-card {
+            background: #f8f9fa;
+            padding: 1.5rem;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .benefit-icon {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        canvas {
+            width: 100%;
+            height: 100%;
+            border-radius: 15px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>🎵 Sound Therapy</h1>
+        <p>Theta waves and calming sounds for relaxation and focus</p>
+    </header>
+
+    <main>
+        <div class="game-container">
+            <div class="instructions">
+                <h3>Benefits of Sound Therapy:</h3>
+                <p>• <strong>Theta Waves (4-8 Hz):</strong> Promote deep relaxation, meditation, creativity, and REM sleep</p>
+                <p>• <strong>White Noise:</strong> Masks distracting sounds, improves focus, and aids sleep</p>
+                <p>• <strong>Pink Noise:</strong> Deeper than white noise, enhances sleep quality and memory</p>
+                <p>• <strong>Brown Noise:</strong> Deep rumbling sound, excellent for focus and calming anxiety</p>
+            </div>
+
+            <div class="sound-player">
+                <h2>Select Your Sound</h2>
+                
+                <div class="visualizer">
+                    <canvas id="visualizer"></canvas>
+                </div>
+
+                <div class="volume-control">
+                    <p>Volume: <span id="volumeDisplay">50</span>%</p>
+                    <input type="range" min="0" max="100" value="50" class="volume-slider" id="volumeSlider">
+                </div>
+
+                <div class="controls">
+                    <button class="btn btn-success" id="playBtn" onclick="togglePlay()">▶️ Play</button>
+                    <button class="btn btn-danger" id="stopBtn" onclick="stopAll()" style="display: none;">⏹️ Stop</button>
+                    <a href="../index.html" class="btn btn-primary">← Back to Home</a>
+                </div>
+            </div>
+
+            <div class="sound-grid">
+                <div class="sound-card" onclick="selectSound('theta')">
+                    <div class="sound-icon">🧠</div>
+                    <h3>Theta Waves</h3>
+                    <p>4-8 Hz binaural beats for deep relaxation and meditation</p>
+                </div>
+
+                <div class="sound-card" onclick="selectSound('white')">
+                    <div class="sound-icon">☁️</div>
+                    <h3>White Noise</h3>
+                    <p>Equal intensity across all frequencies for focus</p>
+                </div>
+
+                <div class="sound-card" onclick="selectSound('pink')">
+                    <div class="sound-icon">🌸</div>
+                    <h3>Pink Noise</h3>
+                    <p>Deeper, more soothing than white noise</p>
+                </div>
+
+                <div class="sound-card" onclick="selectSound('brown')">
+                    <div class="sound-icon">🌊</div>
+                    <h3>Brown Noise</h3>
+                    <p>Deep rumbling sound for calm and focus</p>
+                </div>
+
+                <div class="sound-card" onclick="selectSound('rain')">
+                    <div class="sound-icon">🌧️</div>
+                    <h3>Rain Sound</h3>
+                    <p>Gentle rainfall for relaxation</p>
+                </div>
+
+                <div class="sound-card" onclick="selectSound('ocean')">
+                    <div class="sound-icon">🌊</div>
+                    <h3>Ocean Waves</h3>
+                    <p>Calming ocean sounds</p>
+                </div>
+            </div>
+
+            <div class="timer-section">
+                <h3>Auto-Stop Timer</h3>
+                <div class="timer-display" id="timerDisplay">--:--</div>
+                
+                <div class="timer-presets">
+                    <button class="preset-btn" onclick="setTimer(5)">5 min</button>
+                    <button class="preset-btn" onclick="setTimer(10)">10 min</button>
+                    <button class="preset-btn" onclick="setTimer(15)">15 min</button>
+                    <button class="preset-btn" onclick="setTimer(30)">30 min</button>
+                    <button class="preset-btn" onclick="setTimer(60)">60 min</button>
+                    <button class="preset-btn" onclick="clearTimer()">Clear</button>
+                </div>
+            </div>
+
+            <div class="benefits">
+                <div class="benefit-card">
+                    <div class="benefit-icon">😌</div>
+                    <h4>Reduce Stress</h4>
+                    <p>Lower cortisol levels</p>
+                </div>
+                <div class="benefit-card">
+                    <div class="benefit-icon">🎯</div>
+                    <h4>Improve Focus</h4>
+                    <p>Enhanced concentration</p>
+                </div>
+                <div class="benefit-card">
+                    <div class="benefit-icon">😴</div>
+                    <h4>Better Sleep</h4>
+                    <p>Deeper rest quality</p>
+                </div>
+                <div class="benefit-card">
+                    <div class="benefit-icon">🧘</div>
+                    <h4>Meditation Aid</h4>
+                    <p>Easier mindfulness</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        let audioContext = null;
+        let oscillators = [];
+        let gainNode = null;
+        let noiseNode = null;
+        let isPlaying = false;
+        let currentSound = null;
+        let timerInterval = null;
+        let timeRemaining = 0;
+        let analyser = null;
+        let animationId = null;
+
+        function initAudioContext() {
+            if (!audioContext) {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                gainNode = audioContext.createGain();
+                gainNode.connect(audioContext.destination);
+                gainNode.gain.value = 0.5;
+
+                analyser = audioContext.createAnalyser();
+                analyser.fftSize = 256;
+                gainNode.connect(analyser);
+
+                visualize();
+            }
+        }
+
+        function createWhiteNoise() {
+            const bufferSize = 2 * audioContext.sampleRate;
+            const noiseBuffer = audioContext.createBuffer(1, bufferSize, audioContext.sampleRate);
+            const output = noiseBuffer.getChannelData(0);
+
+            for (let i = 0; i < bufferSize; i++) {
+                output[i] = Math.random() * 2 - 1;
+            }
+
+            const whiteNoise = audioContext.createBufferSource();
+            whiteNoise.buffer = noiseBuffer;
+            whiteNoise.loop = true;
+            whiteNoise.connect(gainNode);
+            return whiteNoise;
+        }
+
+        function createPinkNoise() {
+            const bufferSize = 2 * audioContext.sampleRate;
+            const noiseBuffer = audioContext.createBuffer(1, bufferSize, audioContext.sampleRate);
+            const output = noiseBuffer.getChannelData(0);
+
+            let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+
+            for (let i = 0; i < bufferSize; i++) {
+                const white = Math.random() * 2 - 1;
+                b0 = 0.99886 * b0 + white * 0.0555179;
+                b1 = 0.99332 * b1 + white * 0.0750759;
+                b2 = 0.96900 * b2 + white * 0.1538520;
+                b3 = 0.86650 * b3 + white * 0.3104856;
+                b4 = 0.55000 * b4 + white * 0.5329522;
+                b5 = -0.7616 * b5 - white * 0.0168980;
+                output[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.11;
+                b6 = white * 0.115926;
+            }
+
+            const pinkNoise = audioContext.createBufferSource();
+            pinkNoise.buffer = noiseBuffer;
+            pinkNoise.loop = true;
+            pinkNoise.connect(gainNode);
+            return pinkNoise;
+        }
+
+        function createBrownNoise() {
+            const bufferSize = 2 * audioContext.sampleRate;
+            const noiseBuffer = audioContext.createBuffer(1, bufferSize, audioContext.sampleRate);
+            const output = noiseBuffer.getChannelData(0);
+
+            let lastOut = 0.0;
+            for (let i = 0; i < bufferSize; i++) {
+                const white = Math.random() * 2 - 1;
+                output[i] = (lastOut + (0.02 * white)) / 1.02;
+                lastOut = output[i];
+                output[i] *= 3.5;
+            }
+
+            const brownNoise = audioContext.createBufferSource();
+            brownNoise.buffer = noiseBuffer;
+            brownNoise.loop = true;
+            brownNoise.connect(gainNode);
+            return brownNoise;
+        }
+
+        function createThetaWaves() {
+            // Create binaural beat in theta range (4-8 Hz)
+            // Left ear: 200 Hz, Right ear: 206 Hz = 6 Hz theta beat
+            const leftOsc = audioContext.createOscillator();
+            const rightOsc = audioContext.createOscillator();
+            
+            leftOsc.frequency.value = 200;
+            rightOsc.frequency.value = 206;
+            
+            const leftGain = audioContext.createGain();
+            const rightGain = audioContext.createGain();
+            
+            leftGain.gain.value = 0.5;
+            rightGain.gain.value = 0.5;
+            
+            const merger = audioContext.createChannelMerger(2);
+            
+            leftOsc.connect(leftGain);
+            rightOsc.connect(rightGain);
+            leftGain.connect(merger, 0, 0);
+            rightGain.connect(merger, 0, 1);
+            merger.connect(gainNode);
+            
+            return [leftOsc, rightOsc];
+        }
+
+        function createRainSound() {
+            // Simulate rain with filtered white noise
+            const bufferSize = 2 * audioContext.sampleRate;
+            const noiseBuffer = audioContext.createBuffer(1, bufferSize, audioContext.sampleRate);
+            const output = noiseBuffer.getChannelData(0);
+
+            for (let i = 0; i < bufferSize; i++) {
+                output[i] = (Math.random() * 2 - 1) * (Math.random() > 0.9 ? 1 : 0.3);
+            }
+
+            const rain = audioContext.createBufferSource();
+            rain.buffer = noiseBuffer;
+            rain.loop = true;
+            
+            const filter = audioContext.createBiquadFilter();
+            filter.type = 'lowpass';
+            filter.frequency.value = 1000;
+            
+            rain.connect(filter);
+            filter.connect(gainNode);
+            return rain;
+        }
+
+        function createOceanWaves() {
+            // Simulate ocean with low frequency oscillation
+            const osc = audioContext.createOscillator();
+            osc.type = 'sine';
+            osc.frequency.value = 0.2;
+            
+            const noiseSource = createWhiteNoise();
+            const filter = audioContext.createBiquadFilter();
+            filter.type = 'lowpass';
+            filter.frequency.value = 500;
+            
+            const lfo = audioContext.createGain();
+            lfo.gain.value = 300;
+            osc.connect(lfo);
+            lfo.connect(filter.frequency);
+            
+            noiseSource.connect(filter);
+            filter.connect(gainNode);
+            
+            return [noiseSource, osc];
+        }
+
+        function selectSound(type) {
+            // Update UI
+            document.querySelectorAll('.sound-card').forEach(card => {
+                card.classList.remove('active');
+            });
+            event.currentTarget.classList.add('active');
+            
+            currentSound = type;
+            
+            if (isPlaying) {
+                stopAll();
+                setTimeout(() => togglePlay(), 100);
+            }
+        }
+
+        function togglePlay() {
+            if (!currentSound) {
+                alert('Please select a sound first!');
+                return;
+            }
+
+            if (isPlaying) {
+                stopAll();
+            } else {
+                initAudioContext();
+                
+                // Stop any existing sounds
+                oscillators.forEach(osc => {
+                    try { osc.stop(); } catch(e) {}
+                });
+                oscillators = [];
+
+                // Create selected sound
+                switch(currentSound) {
+                    case 'theta':
+                        oscillators = createThetaWaves();
+                        break;
+                    case 'white':
+                        oscillators = [createWhiteNoise()];
+                        break;
+                    case 'pink':
+                        oscillators = [createPinkNoise()];
+                        break;
+                    case 'brown':
+                        oscillators = [createBrownNoise()];
+                        break;
+                    case 'rain':
+                        oscillators = [createRainSound()];
+                        break;
+                    case 'ocean':
+                        oscillators = createOceanWaves();
+                        break;
+                }
+
+                oscillators.forEach(osc => osc.start());
+                isPlaying = true;
+                
+                document.getElementById('playBtn').style.display = 'none';
+                document.getElementById('stopBtn').style.display = 'inline-block';
+            }
+        }
+
+        function stopAll() {
+            oscillators.forEach(osc => {
+                try {
+                    osc.stop();
+                } catch(e) {}
+            });
+            oscillators = [];
+            isPlaying = false;
+            
+            document.getElementById('playBtn').style.display = 'inline-block';
+            document.getElementById('stopBtn').style.display = 'none';
+        }
+
+        function setTimer(minutes) {
+            clearTimer();
+            timeRemaining = minutes * 60;
+            updateTimerDisplay();
+            
+            document.querySelectorAll('.preset-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.currentTarget.classList.add('active');
+            
+            timerInterval = setInterval(() => {
+                timeRemaining--;
+                updateTimerDisplay();
+                
+                if (timeRemaining <= 0) {
+                    clearTimer();
+                    stopAll();
+                    alert('Timer finished! 🎵');
+                }
+            }, 1000);
+        }
+
+        function clearTimer() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+            timeRemaining = 0;
+            document.getElementById('timerDisplay').textContent = '--:--';
+            document.querySelectorAll('.preset-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+        }
+
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timeRemaining / 60);
+            const seconds = timeRemaining % 60;
+            document.getElementById('timerDisplay').textContent = 
+                `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        function visualize() {
+            const canvas = document.getElementById('visualizer');
+            const ctx = canvas.getContext('2d');
+            
+            canvas.width = canvas.offsetWidth;
+            canvas.height = canvas.offsetHeight;
+
+            function draw() {
+                animationId = requestAnimationFrame(draw);
+                
+                const bufferLength = analyser ? analyser.frequencyBinCount : 128;
+                const dataArray = new Uint8Array(bufferLength);
+                
+                if (analyser && isPlaying) {
+                    analyser.getByteFrequencyData(dataArray);
+                }
+
+                ctx.fillStyle = 'rgba(102, 126, 234, 0.1)';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                const barWidth = (canvas.width / bufferLength) * 2.5;
+                let x = 0;
+
+                for (let i = 0; i < bufferLength; i++) {
+                    const barHeight = isPlaying ? (dataArray[i] / 255) * canvas.height * 0.8 : 20;
+                    
+                    const gradient = ctx.createLinearGradient(0, canvas.height - barHeight, 0, canvas.height);
+                    gradient.addColorStop(0, 'rgba(255, 255, 255, 0.8)');
+                    gradient.addColorStop(1, 'rgba(255, 255, 255, 0.2)');
+                    
+                    ctx.fillStyle = gradient;
+                    ctx.fillRect(x, canvas.height - barHeight, barWidth, barHeight);
+                    
+                    x += barWidth + 1;
+                }
+            }
+
+            draw();
+        }
+
+        // Volume control
+        document.getElementById('volumeSlider').addEventListener('input', (e) => {
+            const volume = e.target.value / 100;
+            if (gainNode) {
+                gainNode.gain.value = volume;
+            }
+            document.getElementById('volumeDisplay').textContent = e.target.value;
+        });
+
+        // Cleanup on page unload
+        window.addEventListener('beforeunload', () => {
+            stopAll();
+            clearTimer();
+            if (animationId) {
+                cancelAnimationFrame(animationId);
+            }
+        });
+    </script>
+</body>
+</html>

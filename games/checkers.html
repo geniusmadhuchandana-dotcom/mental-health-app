@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chinese Checkers - Mental Health Games</title>
+    <link rel="stylesheet" href="../styles.css">
+    <style>
+        .game-container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .board-container {
+            display: flex;
+            justify-content: center;
+            margin: 2rem 0;
+        }
+
+        .star-board {
+            position: relative;
+            width: 600px;
+            height: 600px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .hole {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: 2px solid #666;
+            background: #f8f9fa;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .hole:hover {
+            background: #e0e0e0;
+            transform: scale(1.1);
+        }
+
+        .hole.selected {
+            background: #ffeb3b;
+            border-color: #f57c00;
+            box-shadow: 0 0 15px rgba(255, 235, 59, 0.7);
+        }
+
+        .hole.valid-move {
+            background: #8bc34a;
+            border-color: #558b2f;
+        }
+
+        .marble {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            border: 2px solid #333;
+            cursor: pointer;
+            position: absolute;
+        }
+
+        .marble-red {
+            background: radial-gradient(circle at 30% 30%, #ff6b6b, #c92a2a);
+        }
+
+        .marble-blue {
+            background: radial-gradient(circle at 30% 30%, #4ecdc4, #1098ad);
+        }
+
+        .status-box {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            text-align: center;
+            margin: 2rem 0;
+        }
+
+        .message {
+            font-size: 1.2rem;
+            color: #333;
+            margin: 1rem 0;
+        }
+
+        .current-turn {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin: 1rem 0;
+        }
+
+        .controls {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 2rem 0;
+        }
+
+        .btn {
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+
+        .game-over {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: 10px;
+        }
+
+        .instructions {
+            background: #f8f9fa;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+        }
+
+        .instructions h3 {
+            color: #667eea;
+            margin-bottom: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>⭐ Chinese Checkers</h1>
+        <p>Jump marbles to reach the opposite corner!</p>
+    </header>
+
+    <main>
+        <div class="game-container">
+            <div class="instructions">
+                <h3>How to Play:</h3>
+                <p>• Move marbles one space in any direction</p>
+                <p>• Jump over adjacent marbles to move further</p>
+                <p>• Chain multiple jumps in one turn</p>
+                <p>• Get all your marbles to the opposite triangle to win!</p>
+            </div>
+
+            <div class="status-box">
+                <div class="current-turn" id="currentTurn">Red's Turn</div>
+                <div class="message" id="message">Select a marble to move</div>
+
+                <div id="gameOverBox" class="game-over" style="display: none;">
+                    <h2 id="winnerText"></h2>
+                </div>
+            </div>
+
+            <div class="board-container">
+                <div class="star-board" id="board"></div>
+            </div>
+
+            <div class="controls">
+                <button class="btn btn-primary" onclick="newGame()">🎮 New Game</button>
+                <button class="btn btn-primary" onclick="endTurn()" id="endTurnBtn" style="display: none;">End Turn</button>
+                <a href="../index.html" class="btn btn-primary">← Back to Home</a>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Simplified star board positions
+        const positions = [];
+        const centerX = 300;
+        const centerY = 300;
+        const spacing = 40;
+
+        // Create simplified star pattern
+        function createStarPattern() {
+            positions.length = 0;
+            
+            // Top triangle (RED starting)
+            for (let row = 0; row < 4; row++) {
+                for (let col = 0; col <= row; col++) {
+                    positions.push({
+                        x: centerX + (col - row / 2) * spacing,
+                        y: centerY - 180 + row * spacing,
+                        zone: 'red-start'
+                    });
+                }
+            }
+            
+            // Bottom triangle (BLUE starting / RED goal)
+            for (let row = 0; row < 4; row++) {
+                for (let col = 0; col <= row; col++) {
+                    positions.push({
+                        x: centerX + (col - row / 2) * spacing,
+                        y: centerY + 180 - row * spacing,
+                        zone: 'blue-start'
+                    });
+                }
+            }
+            
+            // Middle section (neutral)
+            for (let row = -3; row <= 3; row++) {
+                const cols = 7 - Math.abs(row);
+                for (let col = 0; col < cols; col++) {
+                    positions.push({
+                        x: centerX + (col - (cols - 1) / 2) * spacing,
+                        y: centerY + row * spacing,
+                        zone: 'neutral'
+                    });
+                }
+            }
+        }
+
+        let marbles = [];
+        let selectedMarble = null;
+        let currentPlayer = 'red';
+        let gameActive = true;
+        let hasJumped = false;
+
+        function initGame() {
+            createStarPattern();
+            marbles = [];
+            
+            // Place red marbles in top triangle
+            positions.filter(p => p.zone === 'red-start').forEach((pos, i) => {
+                if (i < 10) {
+                    marbles.push({ x: pos.x, y: pos.y, color: 'red', id: `red-${i}` });
+                }
+            });
+            
+            // Place blue marbles in bottom triangle
+            positions.filter(p => p.zone === 'blue-start').forEach((pos, i) => {
+                if (i < 10) {
+                    marbles.push({ x: pos.x, y: pos.y, color: 'blue', id: `blue-${i}` });
+                }
+            });
+            
+            renderBoard();
+        }
+
+        function renderBoard() {
+            const board = document.getElementById('board');
+            board.innerHTML = '';
+            
+            // Render holes
+            positions.forEach((pos, index) => {
+                const hole = document.createElement('div');
+                hole.className = 'hole';
+                hole.style.left = `${pos.x - 15}px`;
+                hole.style.top = `${pos.y - 15}px`;
+                hole.dataset.index = index;
+                hole.onclick = () => handleHoleClick(pos.x, pos.y);
+                board.appendChild(hole);
+            });
+            
+            // Render marbles
+            marbles.forEach(marble => {
+                const marbleEl = document.createElement('div');
+                marbleEl.className = `marble marble-${marble.color}`;
+                marbleEl.style.left = `${marble.x - 13}px`;
+                marbleEl.style.top = `${marble.y - 13}px`;
+                marbleEl.onclick = () => handleMarbleClick(marble);
+                board.appendChild(marbleEl);
+            });
+        }
+
+        function handleMarbleClick(marble) {
+            if (!gameActive || marble.color !== currentPlayer) return;
+            
+            selectedMarble = marble;
+            highlightValidMoves(marble);
+            setMessage(`Selected ${marble.color} marble. Click a highlighted hole to move.`);
+        }
+
+        function highlightValidMoves(marble) {
+            clearHighlights();
+            
+            const holes = document.querySelectorAll('.hole');
+            holes.forEach(hole => {
+                const x = parseFloat(hole.style.left) + 15;
+                const y = parseFloat(hole.style.top) + 15;
+                
+                if (isValidMove(marble, x, y)) {
+                    hole.classList.add('valid-move');
+                }
+            });
+        }
+
+        function isValidMove(marble, toX, toY) {
+            // Check if position is occupied
+            if (marbles.some(m => Math.abs(m.x - toX) < 10 && Math.abs(m.y - toY) < 10)) {
+                return false;
+            }
+            
+            const dx = toX - marble.x;
+            const dy = toY - marble.y;
+            const dist = Math.sqrt(dx * dx + dy * dy);
+            
+            // Adjacent move (only if haven't jumped this turn)
+            if (!hasJumped && dist < spacing + 10) {
+                return true;
+            }
+            
+            // Jump move
+            if (dist > spacing + 10 && dist < spacing * 2 + 10) {
+                const midX = (marble.x + toX) / 2;
+                const midY = (marble.y + toY) / 2;
+                return marbles.some(m => 
+                    Math.abs(m.x - midX) < 10 && Math.abs(m.y - midY) < 10
+                );
+            }
+            
+            return false;
+        }
+
+        function handleHoleClick(x, y) {
+            if (!selectedMarble || !gameActive) return;
+            
+            if (isValidMove(selectedMarble, x, y)) {
+                const wasJump = Math.sqrt(
+                    Math.pow(x - selectedMarble.x, 2) + 
+                    Math.pow(y - selectedMarble.y, 2)
+                ) > spacing + 10;
+                
+                selectedMarble.x = x;
+                selectedMarble.y = y;
+                
+                if (wasJump) {
+                    hasJumped = true;
+                    document.getElementById('endTurnBtn').style.display = 'block';
+                    setMessage('Great jump! Continue jumping or end your turn.');
+                    highlightValidMoves(selectedMarble);
+                } else {
+                    endTurn();
+                }
+                
+                renderBoard();
+                
+                if (checkWin()) return;
+            }
+        }
+
+        function clearHighlights() {
+            document.querySelectorAll('.hole').forEach(h => {
+                h.classList.remove('selected', 'valid-move');
+            });
+        }
+
+        function endTurn() {
+            selectedMarble = null;
+            hasJumped = false;
+            clearHighlights();
+            document.getElementById('endTurnBtn').style.display = 'none';
+            
+            if (checkWin()) return;
+            
+            currentPlayer = currentPlayer === 'red' ? 'blue' : 'red';
+            updateTurnDisplay();
+            
+            if (currentPlayer === 'blue') {
+                setTimeout(aiMove, 1000);
+            }
+        }
+
+        function aiMove() {
+            const blueMarbles = marbles.filter(m => m.color === 'blue');
+            
+            // Try to find a jump move first
+            for (let marble of blueMarbles) {
+                const jumpMoves = positions.filter(pos => {
+                    const dist = Math.sqrt(
+                        Math.pow(pos.x - marble.x, 2) + 
+                        Math.pow(pos.y - marble.y, 2)
+                    );
+                    return dist > spacing + 10 && dist < spacing * 2 + 10 && isValidMove(marble, pos.x, pos.y);
+                });
+                
+                if (jumpMoves.length > 0) {
+                    const move = jumpMoves[0];
+                    marble.x = move.x;
+                    marble.y = move.y;
+                    renderBoard();
+                    setTimeout(endTurn, 1000);
+                    return;
+                }
+            }
+            
+            // Otherwise, make a regular move
+            for (let marble of blueMarbles) {
+                const moves = positions.filter(pos => {
+                    const dist = Math.sqrt(
+                        Math.pow(pos.x - marble.x, 2) + 
+                        Math.pow(pos.y - marble.y, 2)
+                    );
+                    return dist < spacing + 10 && isValidMove(marble, pos.x, pos.y) && pos.y < marble.y;
+                });
+                
+                if (moves.length > 0) {
+                    const move = moves[0];
+                    marble.x = move.x;
+                    marble.y = move.y;
+                    renderBoard();
+                    setTimeout(endTurn, 1000);
+                    return;
+                }
+            }
+            
+            endTurn();
+        }
+
+        function checkWin() {
+            const redGoalArea = positions.filter(p => p.zone === 'blue-start');
+            const blueGoalArea = positions.filter(p => p.zone === 'red-start');
+            
+            const redInGoal = marbles.filter(m => 
+                m.color === 'red' && 
+                redGoalArea.some(p => Math.abs(p.x - m.x) < 10 && Math.abs(p.y - m.y) < 10)
+            ).length;
+            
+            const blueInGoal = marbles.filter(m => 
+                m.color === 'blue' && 
+                blueGoalArea.some(p => Math.abs(p.x - m.x) < 10 && Math.abs(p.y - m.y) < 10)
+            ).length;
+            
+            if (redInGoal >= 10) {
+                endGame('red');
+                return true;
+            } else if (blueInGoal >= 10) {
+                endGame('blue');
+                return true;
+            }
+            
+            return false;
+        }
+
+        function endGame(winner) {
+            gameActive = false;
+            const gameOverBox = document.getElementById('gameOverBox');
+            document.getElementById('winnerText').textContent = 
+                winner === 'red' ? '🎉 You Won!' : '🤖 AI Won!';
+            gameOverBox.style.display = 'block';
+        }
+
+        function updateTurnDisplay() {
+            document.getElementById('currentTurn').textContent = 
+                `${currentPlayer === 'red' ? 'Red (You)' : 'Blue (AI)'}'s Turn`;
+            setMessage(currentPlayer === 'red' ? 'Select a marble to move' : 'AI is thinking...');
+        }
+
+        function setMessage(msg) {
+            document.getElementById('message').textContent = msg;
+        }
+
+        function newGame() {
+            currentPlayer = 'red';
+            gameActive = true;
+            selectedMarble = null;
+            hasJumped = false;
+            document.getElementById('gameOverBox').style.display = 'none';
+            document.getElementById('endTurnBtn').style.display = 'none';
+            initGame();
+            updateTurnDisplay();
+        }
+
+        // Initialize
+        newGame();
+    </script>
+</body>
+</html>

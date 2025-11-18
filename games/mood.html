@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Mood Tracker — Mental Health Games</title>
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+  <main class="container game-root small">
+    <h1>Mood Tracker</h1>
+    <p>Quickly log how you're feeling. Entries are stored locally and shown below.</p>
+
+    <div style="display:flex;gap:8px;align-items:center">
+      <label for="mood" style="font-size:1.2rem">How are you?</label>
+      <select id="mood" aria-label="Select mood">
+        <option value="5">😊 Very good</option>
+        <option value="4">🙂 Good</option>
+        <option value="3">😐 Okay</option>
+        <option value="2">😟 Low</option>
+        <option value="1">😢 Bad</option>
+      </select>
+      <button id="log" class="btn">Log</button>
+      <a class="btn" href="../index.html">Home</a>
+    </div>
+
+    <h3 style="margin-top:18px">Recent mood history</h3>
+    <div id="history"></div>
+    <h3 style="margin-top:12px">Mood trend (last 30)</h3>
+    <svg id="spark" width="100%" height="60" viewBox="0 0 300 60" role="img" aria-label="Mood trend sparkline"></svg>
+  </main>
+
+  <script>
+  const KEY = 'mh_mood_v1';
+  function load(){ try{ return (window.MHStorage && window.MHStorage.get(KEY, [])) || []; }catch(e){ return []; } }
+  function saveList(list){ if(window.MHStorage){ window.MHStorage.set(KEY, list); } else { localStorage.setItem(KEY, JSON.stringify(list)); } }
+
+    function render(){
+      const list = load();
+      const container = document.getElementById('history');
+      container.innerHTML='';
+      if(list.length===0){ container.textContent='No mood logs yet.'; return; }
+      list.slice().reverse().forEach(it=>{
+        const row = document.createElement('div');
+        row.style.display='flex'; row.style.justifyContent='space-between'; row.style.padding='8px 0';
+        const left = document.createElement('div'); left.textContent = `${new Date(it.t).toLocaleString()}`;
+        const right = document.createElement('div');
+        const label = it.v==5? '😊 Very good': it.v==4? '🙂 Good': it.v==3? '😐 Okay': it.v==2? '😟 Low': '😢 Bad';
+        right.textContent = `${label}`;
+        row.appendChild(left); row.appendChild(right);
+        container.appendChild(row);
+      });
+    }
+
+    // draw a small sparkline (last 30 points)
+    function drawSpark(){
+      const data = load().map(i=>i.v);
+      const maxPoints = 30;
+      const recent = data.slice(-maxPoints);
+      const svg = document.getElementById('spark');
+      while(svg.firstChild) svg.removeChild(svg.firstChild);
+      if(recent.length===0) return;
+      // normalize to 0..1
+      const min = 1, max = 5;
+      const w = 300, h = 60, pad = 6;
+      const step = (w - pad*2) / Math.max(1, recent.length-1);
+      const points = recent.map((v,i)=>{
+        const x = pad + i*step;
+        const y = pad + (1 - ( (v-min)/(max-min) )) * (h - pad*2);
+        return [x,y];
+      });
+      // polyline
+      const ns = 'http://www.w3.org/2000/svg';
+      const poly = document.createElementNS(ns,'polyline');
+      poly.setAttribute('fill','none');
+      poly.setAttribute('stroke','#0f172a');
+      poly.setAttribute('stroke-width','2');
+      poly.setAttribute('points', points.map(p=>p.join(',')).join(' '));
+      svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+      svg.appendChild(poly);
+      // area under curve (subtle)
+      const areaPath = document.createElementNS(ns,'path');
+      const d = points.map((p,i)=> (i===0?`M ${p[0]} ${p[1]}`:`L ${p[0]} ${p[1]}`)).join(' ') + ` L ${w-pad} ${h-pad} L ${pad} ${h-pad} Z`;
+      areaPath.setAttribute('d', d);
+      areaPath.setAttribute('fill','rgba(96,165,250,0.08)');
+      svg.insertBefore(areaPath, poly);
+      // dots for points
+      points.forEach(p=>{
+        const c = document.createElementNS(ns,'circle');
+        c.setAttribute('cx',p[0]); c.setAttribute('cy',p[1]); c.setAttribute('r',2.5); c.setAttribute('fill','#60a5fa');
+        svg.appendChild(c);
+      });
+    }
+
+    // watch storage (simple) and render sparkline when page loads and after logging
+    const origRender = render;
+    render = function(){ origRender(); drawSpark(); };
+
+    document.getElementById('log').addEventListener('click', ()=>{
+      const v = Number(document.getElementById('mood').value);
+      const list = load();
+      list.push({t:Date.now(), v});
+      saveList(list);
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>

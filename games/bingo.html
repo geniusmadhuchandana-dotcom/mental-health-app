@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mental Health Bingo - Mental Health Games</title>
+    <link rel="stylesheet" href="../styles.css">
+    <style>
+        .bingo-container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .bingo-card {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 0.5rem;
+            background: white;
+            padding: 1.5rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin: 2rem 0;
+        }
+
+        .bingo-cell {
+            aspect-ratio: 1;
+            border: 3px solid #667eea;
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 0.5rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: white;
+            font-size: 0.85rem;
+            text-align: center;
+            position: relative;
+        }
+
+        .bingo-cell:hover:not(.marked):not(.free-space) {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            background: #f0f7ff;
+        }
+
+        .bingo-cell.marked {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: #764ba2;
+        }
+
+        .bingo-cell.marked::after {
+            content: '✓';
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        .bingo-cell.free-space {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            font-weight: bold;
+            border-color: #f5576c;
+        }
+
+        .bingo-cell.winning {
+            animation: pulse 0.5s ease-in-out 3;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .cell-emoji {
+            font-size: 1.5rem;
+            margin-bottom: 0.3rem;
+        }
+
+        .controls {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 2rem 0;
+        }
+
+        .btn {
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+            transform: translateY(-2px);
+        }
+
+        .stats-panel {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .stat-item {
+            padding: 1rem;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: #666;
+            margin-top: 0.3rem;
+        }
+
+        .message-box {
+            background: #d4edda;
+            border-left: 4px solid #28a745;
+            padding: 1rem;
+            border-radius: 5px;
+            margin: 1rem 0;
+            text-align: center;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .info-box {
+            background: #f0f7ff;
+            border-left: 4px solid #667eea;
+            padding: 1rem;
+            border-radius: 5px;
+            margin: 2rem 0;
+        }
+
+        .info-box h3 {
+            color: #667eea;
+            margin-bottom: 0.5rem;
+        }
+
+        .theme-selector {
+            text-align: center;
+            margin: 2rem 0;
+        }
+
+        .theme-selector select {
+            padding: 0.8rem;
+            font-size: 1rem;
+            border-radius: 8px;
+            border: 2px solid #667eea;
+            background: white;
+            cursor: pointer;
+            min-width: 250px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>🎯 Mental Health Bingo</h1>
+        <p>Practice self-care activities and get BINGO!</p>
+    </header>
+
+    <main>
+        <div class="bingo-container">
+            <div class="info-box">
+                <h3>How to Play</h3>
+                <p>Click on activities as you complete them throughout your day or week. Get 5 in a row (horizontal, vertical, or diagonal) to win! Reset anytime to create a new card.</p>
+            </div>
+
+            <div class="theme-selector">
+                <label for="themeSelect"><strong>Choose Theme:</strong></label>
+                <select id="themeSelect" onchange="changeTheme()">
+                    <option value="daily">Daily Self-Care</option>
+                    <option value="wellness">Mental Wellness</option>
+                    <option value="social">Social Connection</option>
+                    <option value="mindfulness">Mindfulness</option>
+                    <option value="physical">Physical Health</option>
+                </select>
+            </div>
+
+            <div class="stats-panel">
+                <h3>Your Progress</h3>
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <div class="stat-value" id="markedCount">0</div>
+                        <div class="stat-label">Activities Completed</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="bingosCount">0</div>
+                        <div class="stat-label">Bingos Achieved</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="streakCount">0</div>
+                        <div class="stat-label">Current Streak</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bingo-card" id="bingoCard"></div>
+
+            <div class="message-box hidden" id="winMessage">
+                🎉 BINGO! You achieved a line! Keep going! 🎉
+            </div>
+
+            <div class="controls">
+                <button class="btn btn-primary" onclick="resetCard()">🔄 New Card</button>
+                <button class="btn btn-success" onclick="checkBingo()">✓ Check for BINGO</button>
+                <a href="../index.html" class="btn btn-primary">← Back to Home</a>
+            </div>
+
+            <div class="info-box">
+                <h3>💡 Tips</h3>
+                <p>Use this as a daily or weekly self-care checklist. Each activity you complete brings you closer to better mental health!</p>
+            </div>
+        </div>
+    </main>
+
+    <script src="../app.js"></script>
+    <script>
+        const themes = {
+            daily: [
+                { emoji: '☀️', text: 'Wake up early' },
+                { emoji: '💧', text: 'Drink 8 glasses of water' },
+                { emoji: '🥗', text: 'Eat healthy meal' },
+                { emoji: '🚶', text: 'Take a walk' },
+                { emoji: '📖', text: 'Read for 20 min' },
+                { emoji: '😴', text: 'Sleep 7-8 hours' },
+                { emoji: '🧘', text: 'Meditate' },
+                { emoji: '📝', text: 'Journal' },
+                { emoji: '🎵', text: 'Listen to music' },
+                { emoji: '🌿', text: 'Connect with nature' },
+                { emoji: '🛁', text: 'Take a relaxing bath' },
+                { emoji: '📱', text: 'Limit screen time' },
+                { emoji: '🎨', text: 'Do something creative' },
+                { emoji: '☕', text: 'Enjoy mindful coffee' },
+                { emoji: '🧹', text: 'Organize space' },
+                { emoji: '🌅', text: 'Watch sunrise/sunset' },
+                { emoji: '💪', text: 'Exercise 30 min' },
+                { emoji: '🙏', text: 'Practice gratitude' },
+                { emoji: '🎯', text: 'Set daily goals' },
+                { emoji: '😊', text: 'Smile at yourself' },
+                { emoji: '🌸', text: 'Self-care routine' },
+                { emoji: '🎭', text: 'Do hobby' },
+                { emoji: '🌙', text: 'Evening routine' },
+                { emoji: '🧠', text: 'Learn something new' }
+            ],
+            wellness: [
+                { emoji: '💭', text: 'Practice positive self-talk' },
+                { emoji: '😌', text: 'Deep breathing' },
+                { emoji: '🎯', text: 'Set boundaries' },
+                { emoji: '💝', text: 'Self-compassion' },
+                { emoji: '🌈', text: 'Celebrate small wins' },
+                { emoji: '🧘', text: 'Mindfulness practice' },
+                { emoji: '📱', text: 'Digital detox hour' },
+                { emoji: '😴', text: 'Quality sleep' },
+                { emoji: '💪', text: 'Overcome a fear' },
+                { emoji: '🎨', text: 'Express emotions' },
+                { emoji: '📝', text: 'Write feelings' },
+                { emoji: '🌟', text: 'Affirmations' },
+                { emoji: '🎵', text: 'Mood-boosting music' },
+                { emoji: '😊', text: 'Laugh heartily' },
+                { emoji: '🌻', text: 'Find joy' },
+                { emoji: '🧠', text: 'Mental exercise' },
+                { emoji: '💆', text: 'Stress relief' },
+                { emoji: '🎭', text: 'Emotional check-in' },
+                { emoji: '🌙', text: 'Wind down routine' },
+                { emoji: '💬', text: 'Talk about feelings' },
+                { emoji: '🎯', text: 'Focus on present' },
+                { emoji: '🌺', text: 'Self-acceptance' },
+                { emoji: '🎪', text: 'Have fun' },
+                { emoji: '💖', text: 'Love yourself' }
+            ],
+            social: [
+                { emoji: '👥', text: 'Call a friend' },
+                { emoji: '💬', text: 'Text loved one' },
+                { emoji: '🤝', text: 'Help someone' },
+                { emoji: '👨‍👩‍👧', text: 'Family time' },
+                { emoji: '🎉', text: 'Celebrate with others' },
+                { emoji: '☕', text: 'Coffee with friend' },
+                { emoji: '🎮', text: 'Play together' },
+                { emoji: '📸', text: 'Share memories' },
+                { emoji: '🎁', text: 'Give compliment' },
+                { emoji: '👂', text: 'Active listening' },
+                { emoji: '🤗', text: 'Give a hug' },
+                { emoji: '💌', text: 'Send appreciation' },
+                { emoji: '🎭', text: 'Join group activity' },
+                { emoji: '🌐', text: 'Connect online' },
+                { emoji: '🎤', text: 'Share your story' },
+                { emoji: '👋', text: 'Reach out first' },
+                { emoji: '🙌', text: 'Support someone' },
+                { emoji: '💝', text: 'Express love' },
+                { emoji: '🎊', text: 'Plan gathering' },
+                { emoji: '📞', text: 'Video call' },
+                { emoji: '🤲', text: 'Volunteer' },
+                { emoji: '🎈', text: 'Make someone smile' },
+                { emoji: '👯', text: 'Share laughter' },
+                { emoji: '💕', text: 'Quality time' }
+            ],
+            mindfulness: [
+                { emoji: '🧘', text: '10-min meditation' },
+                { emoji: '😮‍💨', text: 'Box breathing' },
+                { emoji: '🌅', text: 'Mindful morning' },
+                { emoji: '🍵', text: 'Mindful tea/coffee' },
+                { emoji: '🚶', text: 'Walking meditation' },
+                { emoji: '🎵', text: 'Listen mindfully' },
+                { emoji: '🍽️', text: 'Mindful eating' },
+                { emoji: '🌳', text: 'Nature observation' },
+                { emoji: '👁️', text: 'Body scan' },
+                { emoji: '✋', text: '5-4-3-2-1 grounding' },
+                { emoji: '🕯️', text: 'Candle gazing' },
+                { emoji: '📿', text: 'Mantra practice' },
+                { emoji: '🌊', text: 'Listen to sounds' },
+                { emoji: '💭', text: 'Observe thoughts' },
+                { emoji: '😌', text: 'Progressive relaxation' },
+                { emoji: '🎨', text: 'Mindful coloring' },
+                { emoji: '✍️', text: 'Mindful writing' },
+                { emoji: '🌸', text: 'Loving-kindness' },
+                { emoji: '🌙', text: 'Evening reflection' },
+                { emoji: '🧠', text: 'Non-judgment' },
+                { emoji: '⏸️', text: 'Mindful pause' },
+                { emoji: '🙏', text: 'Gratitude practice' },
+                { emoji: '🎯', text: 'Single-tasking' },
+                { emoji: '💫', text: 'Present moment' }
+            ],
+            physical: [
+                { emoji: '🏃', text: '30-min cardio' },
+                { emoji: '🧘', text: 'Yoga session' },
+                { emoji: '💪', text: 'Strength training' },
+                { emoji: '🚴', text: 'Bike ride' },
+                { emoji: '🏊', text: 'Swimming' },
+                { emoji: '🤸', text: 'Stretching' },
+                { emoji: '🥗', text: 'Nutritious meal' },
+                { emoji: '💧', text: 'Hydrate well' },
+                { emoji: '😴', text: 'Quality sleep' },
+                { emoji: '🌞', text: 'Sunlight 15 min' },
+                { emoji: '🥤', text: 'Healthy smoothie' },
+                { emoji: '🚶', text: '10k steps' },
+                { emoji: '🏋️', text: 'Weight lifting' },
+                { emoji: '🧗', text: 'Climb stairs' },
+                { emoji: '💃', text: 'Dance' },
+                { emoji: '🥊', text: 'Boxing/cardio' },
+                { emoji: '🌿', text: 'Outdoor activity' },
+                { emoji: '🍎', text: 'Healthy snack' },
+                { emoji: '💆', text: 'Self-massage' },
+                { emoji: '🛌', text: 'Rest day' },
+                { emoji: '🥋', text: 'Martial arts' },
+                { emoji: '⚽', text: 'Play sports' },
+                { emoji: '🧊', text: 'Cold shower' },
+                { emoji: '🌡️', text: 'Check vitals' }
+            ]
+        };
+
+        let currentTheme = 'daily';
+        let markedCells = new Set();
+        let bingosAchieved = 0;
+        let currentStreak = 0;
+
+        function generateCard() {
+            const activities = [...themes[currentTheme]];
+            shuffleArray(activities);
+            const selected = activities.slice(0, 24);
+            
+            const card = document.getElementById('bingoCard');
+            card.innerHTML = '';
+            
+            for (let i = 0; i < 25; i++) {
+                const cell = document.createElement('div');
+                cell.className = 'bingo-cell';
+                cell.dataset.index = i;
+                
+                if (i === 12) { // Center free space
+                    cell.classList.add('free-space');
+                    cell.innerHTML = `
+                        <div class="cell-emoji">⭐</div>
+                        <div>FREE</div>
+                    `;
+                    markedCells.add(12);
+                } else {
+                    const activityIndex = i < 12 ? i : i - 1;
+                    const activity = selected[activityIndex];
+                    cell.innerHTML = `
+                        <div class="cell-emoji">${activity.emoji}</div>
+                        <div>${activity.text}</div>
+                    `;
+                    cell.onclick = () => toggleCell(i);
+                }
+                
+                card.appendChild(cell);
+            }
+            
+            loadProgress();
+        }
+
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        function toggleCell(index) {
+            const cell = document.querySelector(`[data-index="${index}"]`);
+            
+            if (markedCells.has(index)) {
+                markedCells.delete(index);
+                cell.classList.remove('marked');
+            } else {
+                markedCells.add(index);
+                cell.classList.add('marked');
+            }
+            
+            updateStats();
+            saveProgress();
+            checkBingo();
+        }
+
+        function checkBingo() {
+            const winningLines = [
+                // Rows
+                [0, 1, 2, 3, 4], [5, 6, 7, 8, 9], [10, 11, 12, 13, 14],
+                [15, 16, 17, 18, 19], [20, 21, 22, 23, 24],
+                // Columns
+                [0, 5, 10, 15, 20], [1, 6, 11, 16, 21], [2, 7, 12, 17, 22],
+                [3, 8, 13, 18, 23], [4, 9, 14, 19, 24],
+                // Diagonals
+                [0, 6, 12, 18, 24], [4, 8, 12, 16, 20]
+            ];
+
+            let foundBingo = false;
+            
+            winningLines.forEach(line => {
+                if (line.every(index => markedCells.has(index))) {
+                    foundBingo = true;
+                    line.forEach(index => {
+                        const cell = document.querySelector(`[data-index="${index}"]`);
+                        cell.classList.add('winning');
+                    });
+                }
+            });
+
+            if (foundBingo) {
+                document.getElementById('winMessage').classList.remove('hidden');
+                if (markedCells.size > bingosAchieved * 5) {
+                    bingosAchieved++;
+                    currentStreak++;
+                    updateStats();
+                    saveProgress();
+                }
+                
+                setTimeout(() => {
+                    document.querySelectorAll('.winning').forEach(cell => {
+                        cell.classList.remove('winning');
+                    });
+                }, 2000);
+            }
+        }
+
+        function updateStats() {
+            document.getElementById('markedCount').textContent = markedCells.size;
+            document.getElementById('bingosCount').textContent = bingosAchieved;
+            document.getElementById('streakCount').textContent = currentStreak;
+        }
+
+        function resetCard() {
+            markedCells.clear();
+            document.getElementById('winMessage').classList.add('hidden');
+            generateCard();
+            updateStats();
+            saveProgress();
+        }
+
+        function changeTheme() {
+            currentTheme = document.getElementById('themeSelect').value;
+            resetCard();
+        }
+
+        function saveProgress() {
+            MHStorage.set(MHKeys.BINGO_PROGRESS, {
+                theme: currentTheme,
+                marked: Array.from(markedCells),
+                bingos: bingosAchieved,
+                streak: currentStreak
+            });
+        }
+
+        function loadProgress() {
+            const progress = MHStorage.get(MHKeys.BINGO_PROGRESS);
+            if (progress && progress.theme === currentTheme) {
+                markedCells = new Set(progress.marked);
+                bingosAchieved = progress.bingos || 0;
+                currentStreak = progress.streak || 0;
+                
+                markedCells.forEach(index => {
+                    const cell = document.querySelector(`[data-index="${index}"]`);
+                    if (cell && index !== 12) {
+                        cell.classList.add('marked');
+                    }
+                });
+                
+                updateStats();
+            }
+        }
+
+        // Initialize
+        generateCard();
+        updateStats();
+    </script>
+</body>
+</html>

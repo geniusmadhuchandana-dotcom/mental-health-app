@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Old Maid - Mental Health Games</title>
+    <link rel="stylesheet" href="../styles.css">
+    <style>
+        .game-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .game-board {
+            display: grid;
+            grid-template-columns: 1fr 2fr 1fr;
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+
+        .player-area {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .player-area h3 {
+            margin-bottom: 1rem;
+            color: #667eea;
+        }
+
+        .hand {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            min-height: 150px;
+        }
+
+        .card {
+            width: 60px;
+            height: 90px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1.2rem;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+        }
+
+        .card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+        }
+
+        .card.matched {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .card.old-maid {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+        }
+
+        .card.ai-card {
+            background: linear-gradient(135deg, #4ecdc4 0%, #44a08d 100%);
+            font-size: 2rem;
+        }
+
+        .card-back {
+            background: linear-gradient(135deg, #2d3436 0%, #636e72 100%);
+        }
+
+        .center-area {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .status-box {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .status-box h2 {
+            color: #667eea;
+            margin-bottom: 1rem;
+        }
+
+        .message {
+            font-size: 1.2rem;
+            color: #333;
+            margin: 1rem 0;
+        }
+
+        .pairs-display {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 1rem;
+        }
+
+        .pair {
+            display: flex;
+            gap: 0.3rem;
+        }
+
+        .controls {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin: 2rem 0;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .score {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .game-over {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: 10px;
+            text-align: center;
+            margin: 2rem 0;
+        }
+
+        .winner {
+            font-size: 2rem;
+            font-weight: bold;
+            margin: 1rem 0;
+        }
+
+        .instructions {
+            background: #f8f9fa;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+        }
+
+        .instructions h3 {
+            color: #667eea;
+            margin-bottom: 0.5rem;
+        }
+
+        /* Tutorial Modal Styles */
+        .tutorial-modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.8);
+            overflow-y: auto;
+        }
+
+        .tutorial-modal.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        .tutorial-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            max-width: 700px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+            box-shadow: 0 10px 50px rgba(0,0,0,0.5);
+        }
+
+        .close-tutorial {
+            position: absolute;
+            right: 1rem;
+            top: 1rem;
+            font-size: 2rem;
+            cursor: pointer;
+            color: #999;
+            transition: color 0.3s;
+        }
+
+        .close-tutorial:hover {
+            color: #333;
+        }
+
+        .tutorial-content h2 {
+            color: #667eea;
+            margin-bottom: 1rem;
+        }
+
+        .tutorial-step {
+            margin: 1.5rem 0;
+            padding: 1rem;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .tutorial-step h3 {
+            color: #333;
+            margin-bottom: 0.5rem;
+        }
+
+        .step-number {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 30px;
+            height: 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 50%;
+            font-weight: bold;
+            margin-right: 0.5rem;
+        }
+
+        .card-demo {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 50px;
+            height: 70px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 6px;
+            color: white;
+            font-weight: bold;
+            margin: 0 0.25rem;
+            font-size: 1rem;
+        }
+
+        .card-demo.old-maid {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+        }
+
+        .benefit-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin: 1.5rem 0;
+        }
+
+        .benefit-box h4 {
+            margin-top: 0;
+        }
+
+        .quick-guide {
+            background: #fff9c4;
+            border-left: 4px solid #ffd600;
+            padding: 1rem;
+            border-radius: 5px;
+            margin: 1rem 0;
+        }
+
+        .quick-guide h4 {
+            color: #f57c00;
+            margin-top: 0;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>🃏 Old Maid</h1>
+        <p>Match pairs and avoid being left with the Old Maid!</p>
+    </header>
+
+    <main>
+        <div class="game-container">
+            <div class="quick-guide">
+                <h4>⚡ Quick Start</h4>
+                <p><strong>1.</strong> Click "New Game" - cards dealt automatically</p>
+                <p><strong>2.</strong> Matching pairs disappear - try to get rid of all cards</p>
+                <p><strong>3.</strong> Click AI's face-down cards to draw one</p>
+                <p><strong>4.</strong> <a href="#" onclick="showTutorial(); return false;" style="color: #667eea; font-weight: bold;">View Full Tutorial →</a></p>
+            </div>
+
+            <div class="game-board">
+                <div class="player-area">
+                    <h3>🤖 AI Opponent</h3>
+                    <div class="hand" id="aiHand"></div>
+                    <p style="margin-top: 1rem;">Cards: <span id="aiCardCount">0</span></p>
+                    <p>Pairs: <span id="aiPairs">0</span></p>
+                </div>
+
+                <div class="center-area">
+                    <div class="status-box">
+                        <h2>Game Status</h2>
+                        <div class="message" id="message">Click "New Game" to start!</div>
+                        <div id="gameOverBox" class="game-over" style="display: none;">
+                            <div class="winner" id="winnerText"></div>
+                            <p id="resultText"></p>
+                        </div>
+                    </div>
+
+                    <div class="controls">
+                        <button class="btn btn-primary" onclick="newGame()">🎮 New Game</button>
+                        <button class="btn btn-primary" id="drawBtn" onclick="playerDrawFromAI()" disabled>Draw Card</button>
+                        <button class="btn btn-primary" onclick="showTutorial()">❓ How to Play</button>
+                        <a href="../index.html" class="btn btn-primary">← Back to Home</a>
+                    </div>
+                </div>
+
+                <div class="player-area">
+                    <h3>👤 Your Hand</h3>
+                    <div class="hand" id="playerHand"></div>
+                    <p style="margin-top: 1rem;">Cards: <span id="playerCardCount">0</span></p>
+                    <p>Pairs: <span id="playerPairs">0</span></p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Tutorial Modal -->
+    <div class="tutorial-modal" id="tutorialModal">
+        <div class="tutorial-content">
+            <span class="close-tutorial" onclick="closeTutorial()">×</span>
+            <h2>🎴 How to Play Old Maid</h2>
+            
+            <div class="tutorial-step">
+                <h3>🎯 Objective</h3>
+                <p>Match and discard all your card pairs. Avoid being the player left holding the <strong>Old Maid</strong> card at the end!</p>
+            </div>
+
+            <div class="tutorial-step">
+                <h3><span class="step-number">1</span> The Deck</h3>
+                <p>The game uses a modified deck with:</p>
+                <p><strong>Pairs:</strong> Cards that match in rank (e.g., two 5s, two Queens)</p>
+                <p><span class="card-demo">5♥</span><span class="card-demo">5♣</span> - This is a matching pair</p>
+                <p><span class="card-demo">K♦</span><span class="card-demo">K♠</span> - Another matching pair</p>
+                <p><strong>The Old Maid:</strong> <span class="card-demo old-maid">👵</span> One special card with no match!</p>
+            </div>
+
+            <div class="tutorial-step">
+                <h3><span class="step-number">2</span> Starting the Game</h3>
+                <p><strong>Deal Cards:</strong> Click "New Game" to deal cards to you and the AI</p>
+                <p><strong>Auto-Match:</strong> Any matching pairs are automatically removed from your hand</p>
+                <p><strong>Random Start:</strong> Either you or the AI goes first (randomly chosen)</p>
+                <p><strong>Your Cards:</strong> You can see all your cards in your hand area</p>
+                <p><strong>AI Cards:</strong> AI's cards are face-down (you can't see them)</p>
+            </div>
+
+            <div class="tutorial-step">
+                <h3><span class="step-number">3</span> How to Play</h3>
+                <p><strong>On Your Turn:</strong></p>
+                <p>1. Click "Draw Card" button (or click any face-down AI card)</p>
+                <p>2. You draw one random card from AI's hand</p>
+                <p>3. If it matches a card in your hand, both disappear automatically!</p>
+                <p>4. If no match, you keep the card</p>
+                <p><strong>On AI's Turn:</strong></p>
+                <p>1. AI automatically draws a random card from your hand</p>
+                <p>2. AI matches pairs automatically</p>
+                <p>3. Turn returns to you</p>
+            </div>
+
+            <div class="tutorial-step">
+                <h3><span class="step-number">4</span> Winning & Losing</h3>
+                <p><strong>Getting Rid of Cards:</strong> Keep matching pairs until you have no cards left</p>
+                <p><strong>Winner:</strong> First player to discard all cards wins!</p>
+                <p><strong>The Old Maid:</strong> Last player holding the Old Maid card loses</p>
+                <p><strong>Strategy:</strong> Try to draw cards that match yours, and hope opponents draw the Old Maid!</p>
+            </div>
+
+            <div class="tutorial-step">
+                <h3>💡 Winning Strategies</h3>
+                <p><strong>Track the Old Maid:</strong> Try to remember where it might be</p>
+                <p><strong>Count Cards:</strong> Remember which ranks have been matched</p>
+                <p><strong>Position Matters:</strong> In physical games, watch which cards opponents avoid</p>
+                <p><strong>Luck Factor:</strong> Old Maid is mostly luck - just enjoy the suspense!</p>
+                <p><strong>Stay Calm:</strong> If you get the Old Maid, you might pass it next turn</p>
+                <p><strong>Quick Matches:</strong> Matching pairs early reduces your hand size</p>
+            </div>
+
+            <div class="benefit-box">
+                <h4>🧠 Brain Benefits</h4>
+                <p><strong>✓ Memory Skills:</strong> Remember which cards have been played</p>
+                <p><strong>✓ Pattern Recognition:</strong> Identify matching pairs quickly</p>
+                <p><strong>✓ Probability Thinking:</strong> Calculate odds of drawing certain cards</p>
+                <p><strong>✓ Stress Management:</strong> Stay calm when you have the Old Maid</p>
+                <p><strong>✓ Attention to Detail:</strong> Track card movements</p>
+                <p><strong>✓ Emotional Regulation:</strong> Handle both winning and losing gracefully</p>
+                <p><strong>✓ Quick Decision Making:</strong> Choose which card to offer opponents</p>
+            </div>
+
+            <div class="tutorial-step">
+                <h3>🎮 Game Interface</h3>
+                <p><strong>Your Hand:</strong> Right panel shows your cards (visible to you)</p>
+                <p><strong>AI Hand:</strong> Left panel shows AI's cards (face-down)</p>
+                <p><strong>Card Count:</strong> Shows how many cards each player has</p>
+                <p><strong>Pairs:</strong> Displays number of pairs matched by each player</p>
+                <p><strong>Draw Card:</strong> Click button or AI cards when it's your turn</p>
+                <p><strong>Auto-Matching:</strong> Pairs disappear automatically when formed</p>
+            </div>
+
+            <button class="btn btn-primary" onclick="closeTutorial()" style="margin-top: 1rem; width: 100%;">Got it! Let's Play</button>
+        </div>
+    </div>
+
+    <script>
+        function showTutorial() {
+            document.getElementById('tutorialModal').classList.add('show');
+        }
+
+        function closeTutorial() {
+            document.getElementById('tutorialModal').classList.remove('show');
+        }
+
+        const ranks = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+        const suits = ['♥', '♦', '♣', '♠'];
+        
+        let deck = [];
+        let playerHand = [];
+        let aiHand = [];
+        let playerPairs = 0;
+        let aiPairs = 0;
+        let gameActive = false;
+        let currentTurn = 'player';
+
+        function createDeck() {
+            deck = [];
+            // Create pairs of cards
+            for (let rank of ranks) {
+                for (let i = 0; i < 2; i++) {
+                    deck.push({ rank, id: `${rank}-${i}` });
+                }
+            }
+            // Add Old Maid (unpaired card)
+            deck.push({ rank: 'OLD MAID', id: 'old-maid', isOldMaid: true });
+            
+            // Shuffle deck
+            for (let i = deck.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [deck[i], deck[j]] = [deck[j], deck[i]];
+            }
+        }
+
+        function dealCards() {
+            playerHand = [];
+            aiHand = [];
+            
+            // Deal all cards alternately
+            for (let i = 0; i < deck.length; i++) {
+                if (i % 2 === 0) {
+                    playerHand.push(deck[i]);
+                } else {
+                    aiHand.push(deck[i]);
+                }
+            }
+            
+            // Remove initial pairs
+            removePlayerPairs();
+            removeAIPairs();
+        }
+
+        function removePlayerPairs() {
+            const rankCounts = {};
+            playerHand.forEach(card => {
+                if (!card.isOldMaid) {
+                    rankCounts[card.rank] = (rankCounts[card.rank] || 0) + 1;
+                }
+            });
+            
+            Object.keys(rankCounts).forEach(rank => {
+                if (rankCounts[rank] >= 2) {
+                    const indices = [];
+                    playerHand.forEach((card, i) => {
+                        if (card.rank === rank) indices.push(i);
+                    });
+                    // Remove pairs
+                    for (let i = indices.length - 1; i >= 0; i -= 2) {
+                        if (i > 0) {
+                            playerHand.splice(indices[i], 1);
+                            playerHand.splice(indices[i-1], 1);
+                            playerPairs++;
+                        }
+                    }
+                }
+            });
+        }
+
+        function removeAIPairs() {
+            const rankCounts = {};
+            aiHand.forEach(card => {
+                if (!card.isOldMaid) {
+                    rankCounts[card.rank] = (rankCounts[card.rank] || 0) + 1;
+                }
+            });
+            
+            Object.keys(rankCounts).forEach(rank => {
+                if (rankCounts[rank] >= 2) {
+                    const indices = [];
+                    aiHand.forEach((card, i) => {
+                        if (card.rank === rank) indices.push(i);
+                    });
+                    for (let i = indices.length - 1; i >= 0; i -= 2) {
+                        if (i > 0) {
+                            aiHand.splice(indices[i], 1);
+                            aiHand.splice(indices[i-1], 1);
+                            aiPairs++;
+                        }
+                    }
+                }
+            });
+        }
+
+        function renderHands() {
+            const playerHandEl = document.getElementById('playerHand');
+            const aiHandEl = document.getElementById('aiHand');
+            
+            playerHandEl.innerHTML = playerHand.map(card => `
+                <div class="card ${card.isOldMaid ? 'old-maid' : ''}">${card.rank}</div>
+            `).join('');
+            
+            aiHandEl.innerHTML = aiHand.map((card, index) => `
+                <div class="card card-back ai-card" onclick="playerDrawCard(${index})" ${!gameActive || currentTurn !== 'player' ? 'style="pointer-events: none;"' : ''}>
+                    🃏
+                </div>
+            `).join('');
+            
+            document.getElementById('playerCardCount').textContent = playerHand.length;
+            document.getElementById('aiCardCount').textContent = aiHand.length;
+            document.getElementById('playerPairs').textContent = playerPairs;
+            document.getElementById('aiPairs').textContent = aiPairs;
+        }
+
+        function playerDrawCard(index) {
+            if (!gameActive || currentTurn !== 'player') return;
+            
+            const drawnCard = aiHand.splice(index, 1)[0];
+            playerHand.push(drawnCard);
+            
+            setMessage(`You drew a card from AI!`);
+            
+            setTimeout(() => {
+                removePlayerPairs();
+                renderHands();
+                
+                if (checkGameOver()) return;
+                
+                currentTurn = 'ai';
+                setTimeout(aiTurn, 1500);
+            }, 500);
+        }
+
+        function aiTurn() {
+            if (playerHand.length === 0) {
+                checkGameOver();
+                return;
+            }
+            
+            const randomIndex = Math.floor(Math.random() * playerHand.length);
+            const drawnCard = playerHand.splice(randomIndex, 1)[0];
+            aiHand.push(drawnCard);
+            
+            setMessage(`AI drew a card from you!`);
+            
+            setTimeout(() => {
+                removeAIPairs();
+                renderHands();
+                
+                if (checkGameOver()) return;
+                
+                currentTurn = 'player';
+                setMessage('Your turn! Draw a card from AI');
+            }, 1000);
+        }
+
+        function checkGameOver() {
+            if (playerHand.length === 0 && aiHand.length === 1) {
+                endGame('player');
+                return true;
+            } else if (aiHand.length === 0 && playerHand.length === 1) {
+                endGame('ai');
+                return true;
+            }
+            return false;
+        }
+
+        function endGame(loser) {
+            gameActive = false;
+            const gameOverBox = document.getElementById('gameOverBox');
+            const winnerText = document.getElementById('winnerText');
+            const resultText = document.getElementById('resultText');
+            
+            gameOverBox.style.display = 'block';
+            
+            if (loser === 'player') {
+                winnerText.textContent = '😞 You Lost!';
+                resultText.textContent = 'You were left with the Old Maid!';
+            } else {
+                winnerText.textContent = '🎉 You Won!';
+                resultText.textContent = 'AI was left with the Old Maid!';
+            }
+            
+            setMessage('Game Over!');
+        }
+
+        function setMessage(msg) {
+            document.getElementById('message').textContent = msg;
+        }
+
+        function newGame() {
+            playerPairs = 0;
+            aiPairs = 0;
+            gameActive = true;
+            currentTurn = 'player';
+            
+            document.getElementById('gameOverBox').style.display = 'none';
+            
+            createDeck();
+            dealCards();
+            renderHands();
+            
+            setMessage('Your turn! Draw a card from AI');
+        }
+
+        function playerDrawFromAI() {
+            if (aiHand.length > 0) {
+                playerDrawCard(Math.floor(Math.random() * aiHand.length));
+            }
+        }
+
+        // Initialize
+        renderHands();
+    </script>
+</body>
+</html>

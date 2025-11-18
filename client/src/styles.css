@@ -1,0 +1,28 @@
+/* Client styles (React app) - mirrors main site styles */
+:root{
+  --bg:#f6f8fa;
+  --card:#ffffff;
+  --muted:#6b7280;
+  --accent:#6ee7b7;
+  --accent-2:#60a5fa;
+  --maxw:900px;
+}
+*{box-sizing:border-box}
+body{font-family:Inter,Segoe UI,system-ui,Arial; margin:0; background:var(--bg); color:#0f172a}
+.container{max-width:var(--maxw);margin:28px auto;padding:0 18px}
+.site-header{background:linear-gradient(90deg, var(--accent) 0%, var(--accent-2) 100%); color:#052e1f;padding:28px 0}
+.site-header h1{margin:0;font-size:1.6rem}
+.tag{margin:6px 0 0;color:rgba(2,6,23,0.7)}
+.intro p{margin:18px 0;color:var(--muted)}
+.games-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:18px}
+.card{background:var(--card);padding:18px;border-radius:12px;box-shadow:0 6px 18px rgba(12,15,20,0.06)}
+.card h2{margin:0 0 8px}
+.card p{color:var(--muted);margin:0 0 12px}
+.btn{display:inline-block;background:#0f172a;color:#fff;padding:8px 12px;border-radius:8px;text-decoration:none;border:none;cursor:pointer}
+.btn[disabled]{opacity:0.6;cursor:not-allowed}
+.btn:focus{outline:3px solid rgba(96,165,250,0.35);outline-offset:2px}
+.footnote{margin-top:20px;color:var(--muted);font-size:0.9rem}
+
+@media (max-width:520px){
+  .games-grid{grid-template-columns:1fr}
+}

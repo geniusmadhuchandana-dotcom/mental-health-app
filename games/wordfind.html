@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Word Find - Mental Health Games</title>
+    <link rel="stylesheet" href="../styles.css">
+    <style>
+        .wordfind-container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 2px;
+            background: white;
+            padding: 1rem;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin: 2rem auto;
+            max-width: 600px;
+        }
+
+        .grid-cell {
+            aspect-ratio: 1;
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+            user-select: none;
+            font-size: 1rem;
+        }
+
+        .grid-cell:hover {
+            background: #e9ecef;
+        }
+
+        .grid-cell.selected {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .grid-cell.found {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+        }
+
+        .word-list {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            margin: 2rem 0;
+        }
+
+        .word-list h3 {
+            color: #667eea;
+            margin-bottom: 1rem;
+        }
+
+        .words-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 0.5rem;
+        }
+
+        .word-item {
+            padding: 0.5rem;
+            background: #f8f9fa;
+            border-radius: 5px;
+            text-align: center;
+        }
+
+        .word-item.found {
+            background: #d4edda;
+            color: #28a745;
+            text-decoration: line-through;
+        }
+
+        .controls {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 2rem 0;
+        }
+
+        .btn {
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+
+        .stats {
+            text-align: center;
+            font-size: 1.2rem;
+            color: #667eea;
+            font-weight: bold;
+            margin: 1rem 0;
+        }
+
+        .message-box {
+            background: #d4edda;
+            border-left: 4px solid #28a745;
+            padding: 1rem;
+            border-radius: 5px;
+            margin: 1rem 0;
+            text-align: center;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .tutorial-modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.8); overflow-y: auto; }
+        .tutorial-modal.show { display: flex; align-items: center; justify-content: center; padding: 2rem; }
+        .tutorial-content { background: white; padding: 2rem; border-radius: 15px; max-width: 700px; width: 100%; max-height: 90vh; overflow-y: auto; position: relative; box-shadow: 0 10px 50px rgba(0,0,0,0.5); }
+        .close-tutorial { position: absolute; right: 1rem; top: 1rem; font-size: 2rem; cursor: pointer; color: #999; }
+        .tutorial-step { margin: 1.5rem 0; padding: 1rem; background: #f8f9fa; border-radius: 8px; border-left: 4px solid #667eea; }
+        .step-number { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 50%; font-weight: bold; margin-right: 0.5rem; }
+        .benefit-box { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 1.5rem; border-radius: 10px; margin: 1.5rem 0; }
+        .quick-guide { background: #fff9c4; border-left: 4px solid #ffd600; padding: 1rem; border-radius: 5px; margin: 1rem 0; }
+        .quick-guide h4 { color: #f57c00; margin-top: 0; }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>🔍 Word Find</h1>
+        <p>Find mental health and wellness words</p>
+    </header>
+
+    <main>
+        <div class="wordfind-container">
+            <div class="quick-guide">
+                <h4>⚡ Quick Start</h4>
+                <p><strong>1.</strong> Find wellness words hidden in the letter grid | <strong>2.</strong> Click and drag to select letters | <strong>3.</strong> Words can go horizontal, vertical, or diagonal | <a href="#" onclick="showTutorial(); return false;" style="color: #667eea; font-weight: bold;">Full Tutorial →</a></p>
+            </div>
+
+            <div class="stats">
+                Found: <span id="foundCount">0</span> / <span id="totalWords">10</span>
+            </div>
+
+            <div class="grid-container" id="wordGrid"></div>
+
+            <div class="word-list">
+                <h3>Find These Words:</h3>
+                <div class="words-grid" id="wordList"></div>
+            </div>
+
+            <div class="message-box hidden" id="winMessage">
+                🎉 Congratulations! You found all the words! 🎉
+            </div>
+
+            <div class="controls">
+                <button class="btn btn-primary" onclick="newPuzzle()">🔄 New Puzzle</button>
+                <button class="btn btn-primary" onclick="showTutorial()">❓ How to Play</button>
+                <a href="../index.html" class="btn btn-primary">← Back to Home</a>
+            </div>
+        </div>
+    </main>
+
+    <div class="tutorial-modal" id="tutorialModal">
+        <div class="tutorial-content">
+            <span class="close-tutorial" onclick="closeTutorial()">×</span>
+            <h2>🔍 Word Find Tutorial</h2>
+            <div class="tutorial-step"><h3>🎯 Objective</h3><p>Find all hidden mental wellness words in the letter grid!</p></div>
+            <div class="tutorial-step"><h3><span class="step-number">1</span> Finding Words</h3><p>Click and drag across letters to select them. Words can be <strong>horizontal, vertical, or diagonal</strong>. When you find a word, it turns blue!</p></div>
+            <div class="tutorial-step"><h3><span class="step-number">2</span> Word List</h3><p>Words to find are shown below the grid. Found words get crossed out with green checkmark.</p></div>
+            <div class="benefit-box"><h4>🧠 Brain Benefits</h4><p>✓ Pattern Recognition | ✓ Visual Scanning | ✓ Focus & Attention | ✓ Vocabulary | ✓ Relaxation</p></div>
+            <button class="btn btn-primary" onclick="closeTutorial()" style="width: 100%;">Got it!</button>
+        </div>
+    </div>
+
+    <script src="../app.js"></script>
+    <script>
+        function showTutorial() { document.getElementById('tutorialModal').classList.add('show'); }
+        function closeTutorial() { document.getElementById('tutorialModal').classList.remove('show'); }
+
+        const wordLists = [
+            ['CALM', 'PEACE', 'HOPE', 'HEALING', 'MINDFUL', 'BALANCE', 'THERAPY', 'SUPPORT', 'WELLNESS', 'RESILIENCE'],
+            ['GRATITUDE', 'JOY', 'MEDITATION', 'BREATHING', 'JOURNALING', 'SELF-CARE', 'COURAGE', 'STRENGTH', 'GROWTH', 'COMPASSION'],
+            ['ANXIETY', 'COPING', 'RECOVERY', 'EMPATHY', 'KINDNESS', 'LISTENING', 'BOUNDARIES', 'ACCEPTANCE', 'PATIENCE', 'AWARENESS']
+        ];
+
+        const gridSize = 12;
+        let grid = [];
+        let words = [];
+        let foundWords = new Set();
+        let selectedCells = [];
+        let isDragging = false;
+
+        function createGrid() {
+            grid = Array(gridSize).fill().map(() => Array(gridSize).fill(''));
+            words = wordLists[Math.floor(Math.random() * wordLists.length)];
+            foundWords.clear();
+
+            // Place words
+            words.forEach(word => {
+                let placed = false;
+                let attempts = 0;
+                while (!placed && attempts < 100) {
+                    const direction = Math.floor(Math.random() * 3); // 0: horizontal, 1: vertical, 2: diagonal
+                    const row = Math.floor(Math.random() * gridSize);
+                    const col = Math.floor(Math.random() * gridSize);
+
+                    if (canPlaceWord(word, row, col, direction)) {
+                        placeWord(word, row, col, direction);
+                        placed = true;
+                    }
+                    attempts++;
+                }
+            });
+
+            // Fill empty cells with random letters
+            const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+            for (let i = 0; i < gridSize; i++) {
+                for (let j = 0; j < gridSize; j++) {
+                    if (grid[i][j] === '') {
+                        grid[i][j] = letters[Math.floor(Math.random() * letters.length)];
+                    }
+                }
+            }
+
+            renderGrid();
+            renderWordList();
+        }
+
+        function canPlaceWord(word, row, col, direction) {
+            const len = word.length;
+            
+            if (direction === 0) { // Horizontal
+                if (col + len > gridSize) return false;
+                for (let i = 0; i < len; i++) {
+                    if (grid[row][col + i] !== '' && grid[row][col + i] !== word[i]) return false;
+                }
+            } else if (direction === 1) { // Vertical
+                if (row + len > gridSize) return false;
+                for (let i = 0; i < len; i++) {
+                    if (grid[row + i][col] !== '' && grid[row + i][col] !== word[i]) return false;
+                }
+            } else { // Diagonal
+                if (row + len > gridSize || col + len > gridSize) return false;
+                for (let i = 0; i < len; i++) {
+                    if (grid[row + i][col + i] !== '' && grid[row + i][col + i] !== word[i]) return false;
+                }
+            }
+            return true;
+        }
+
+        function placeWord(word, row, col, direction) {
+            for (let i = 0; i < word.length; i++) {
+                if (direction === 0) {
+                    grid[row][col + i] = word[i];
+                } else if (direction === 1) {
+                    grid[row + i][col] = word[i];
+                } else {
+                    grid[row + i][col + i] = word[i];
+                }
+            }
+        }
+
+        function renderGrid() {
+            const gridElement = document.getElementById('wordGrid');
+            gridElement.innerHTML = '';
+
+            for (let i = 0; i < gridSize; i++) {
+                for (let j = 0; j < gridSize; j++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'grid-cell';
+                    cell.textContent = grid[i][j];
+                    cell.dataset.row = i;
+                    cell.dataset.col = j;
+                    
+                    cell.addEventListener('mousedown', () => startSelection(i, j));
+                    cell.addEventListener('mouseenter', () => continueSelection(i, j));
+                    cell.addEventListener('mouseup', endSelection);
+                    
+                    gridElement.appendChild(cell);
+                }
+            }
+
+            document.addEventListener('mouseup', endSelection);
+        }
+
+        function renderWordList() {
+            const listElement = document.getElementById('wordList');
+            listElement.innerHTML = words.map(word => `
+                <div class="word-item" id="word-${word}">${word}</div>
+            `).join('');
+
+            document.getElementById('foundCount').textContent = foundWords.size;
+            document.getElementById('totalWords').textContent = words.length;
+        }
+
+        function startSelection(row, col) {
+            isDragging = true;
+            selectedCells = [{row, col}];
+            updateSelection();
+        }
+
+        function continueSelection(row, col) {
+            if (!isDragging) return;
+            
+            const last = selectedCells[selectedCells.length - 1];
+            if (last.row === row && last.col === col) return;
+            
+            // Only allow straight lines
+            if (selectedCells.length === 1 || isInLine(selectedCells[0], {row, col})) {
+                selectedCells.push({row, col});
+                updateSelection();
+            }
+        }
+
+        function isInLine(start, end) {
+            const rowDiff = end.row - start.row;
+            const colDiff = end.col - start.col;
+            
+            // Horizontal, vertical, or diagonal
+            return rowDiff === 0 || colDiff === 0 || Math.abs(rowDiff) === Math.abs(colDiff);
+        }
+
+        function endSelection() {
+            if (!isDragging) return;
+            isDragging = false;
+
+            const selectedWord = selectedCells.map(cell => grid[cell.row][cell.col]).join('');
+            const reversedWord = selectedWord.split('').reverse().join('');
+
+            if (words.includes(selectedWord) && !foundWords.has(selectedWord)) {
+                foundWords.add(selectedWord);
+                markWordFound(selectedWord);
+            } else if (words.includes(reversedWord) && !foundWords.has(reversedWord)) {
+                foundWords.add(reversedWord);
+                markWordFound(reversedWord);
+            }
+
+            selectedCells = [];
+            updateSelection();
+        }
+
+        function updateSelection() {
+            document.querySelectorAll('.grid-cell').forEach(cell => {
+                cell.classList.remove('selected');
+            });
+
+            selectedCells.forEach(({row, col}) => {
+                const cell = document.querySelector(`[data-row="${row}"][data-col="${col}"]`);
+                if (cell) cell.classList.add('selected');
+            });
+        }
+
+        function markWordFound(word) {
+            selectedCells.forEach(({row, col}) => {
+                const cell = document.querySelector(`[data-row="${row}"][data-col="${col}"]`);
+                if (cell) cell.classList.add('found');
+            });
+
+            const wordItem = document.getElementById(`word-${word}`);
+            if (wordItem) wordItem.classList.add('found');
+
+            document.getElementById('foundCount').textContent = foundWords.size;
+
+            if (foundWords.size === words.length) {
+                document.getElementById('winMessage').classList.remove('hidden');
+            }
+        }
+
+        function newPuzzle() {
+            document.getElementById('winMessage').classList.add('hidden');
+            createGrid();
+        }
+
+        // Initialize
+        createGrid();
+    </script>
+</body>
+</html>

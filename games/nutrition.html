@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nutrition & Diet Planner - Mental Health Games</title>
+    <link rel="stylesheet" href="../styles.css">
+    <style>
+        .nutrition-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            border-bottom: 2px solid #e0e0e0;
+            flex-wrap: wrap;
+        }
+
+        .tab {
+            padding: 1rem 2rem;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            color: #666;
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+        }
+
+        .tab:hover {
+            color: #667eea;
+        }
+
+        .tab.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .meal-planner {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+
+        .meal-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .meal-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 1.5rem;
+            border-radius: 10px;
+            color: white;
+        }
+
+        .meal-card h3 {
+            margin-top: 0;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .meal-input {
+            width: 100%;
+            padding: 0.8rem;
+            border: none;
+            border-radius: 8px;
+            margin-top: 0.5rem;
+            font-size: 0.95rem;
+        }
+
+        .meal-list {
+            margin-top: 1rem;
+            font-size: 0.9rem;
+        }
+
+        .meal-item {
+            background: rgba(255,255,255,0.2);
+            padding: 0.5rem;
+            border-radius: 5px;
+            margin: 0.3rem 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .remove-meal {
+            background: rgba(255,255,255,0.3);
+            border: none;
+            padding: 0.3rem 0.6rem;
+            border-radius: 3px;
+            cursor: pointer;
+            color: white;
+            font-size: 0.8rem;
+        }
+
+        .remove-meal:hover {
+            background: rgba(255,255,255,0.5);
+        }
+
+        .hydration-tracker {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            padding: 2rem;
+            border-radius: 10px;
+            color: white;
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .water-counter {
+            font-size: 3rem;
+            font-weight: bold;
+            margin: 1rem 0;
+        }
+
+        .water-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .water-btn {
+            padding: 1rem 1.5rem;
+            background: white;
+            color: #4facfe;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .water-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .nutrition-tips {
+            background: #f0f7ff;
+            padding: 2rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+        }
+
+        .nutrition-tips h3 {
+            color: #667eea;
+            margin-bottom: 1rem;
+        }
+
+        .tip-category {
+            margin: 1.5rem 0;
+        }
+
+        .tip-category h4 {
+            color: #764ba2;
+            margin-bottom: 0.5rem;
+        }
+
+        .tip-category ul {
+            list-style-type: none;
+            padding: 0;
+        }
+
+        .tip-category li {
+            padding: 0.5rem 0;
+            padding-left: 1.5rem;
+            position: relative;
+        }
+
+        .tip-category li:before {
+            content: "🥗";
+            position: absolute;
+            left: 0;
+        }
+
+        .food-groups {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .food-group {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .food-icon {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .food-group h4 {
+            color: #667eea;
+            margin: 0.5rem 0;
+        }
+
+        .food-group p {
+            font-size: 0.85rem;
+            color: #666;
+        }
+
+        .btn {
+            padding: 0.8rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+            background: #667eea;
+            color: white;
+        }
+
+        .btn:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+
+        .calorie-tracker {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+
+        .calorie-input-group {
+            display: flex;
+            gap: 1rem;
+            margin: 1rem 0;
+            flex-wrap: wrap;
+        }
+
+        .calorie-input-group input {
+            flex: 1;
+            min-width: 150px;
+            padding: 0.8rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 30px;
+            background: #e0e0e0;
+            border-radius: 15px;
+            overflow: hidden;
+            margin: 1rem 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>🥗 Nutrition & Diet Planner</h1>
+        <p>Fuel your body, nourish your mind</p>
+    </header>
+
+    <main>
+        <div class="nutrition-container">
+            <div class="tabs">
+                <button class="tab active" onclick="switchTab('planner')">📅 Meal Planner</button>
+                <button class="tab" onclick="switchTab('hydration')">💧 Hydration</button>
+                <button class="tab" onclick="switchTab('calories')">🔥 Calories</button>
+                <button class="tab" onclick="switchTab('tips')">💡 Nutrition Tips</button>
+            </div>
+
+            <!-- Meal Planner Tab -->
+            <div id="planner" class="tab-content active">
+                <div class="meal-planner">
+                    <h2>Today's Meal Plan</h2>
+                    <p style="color: #666;">Plan your meals for better mental and physical health</p>
+                    
+                    <div class="meal-grid">
+                        <div class="meal-card">
+                            <h3>🌅 Breakfast</h3>
+                            <input type="text" class="meal-input" id="breakfastInput" placeholder="Add breakfast item...">
+                            <button class="btn" onclick="addMeal('breakfast')" style="width: 100%; margin-top: 0.5rem;">Add</button>
+                            <div class="meal-list" id="breakfastList"></div>
+                        </div>
+
+                        <div class="meal-card">
+                            <h3>🌤️ Lunch</h3>
+                            <input type="text" class="meal-input" id="lunchInput" placeholder="Add lunch item...">
+                            <button class="btn" onclick="addMeal('lunch')" style="width: 100%; margin-top: 0.5rem;">Add</button>
+                            <div class="meal-list" id="lunchList"></div>
+                        </div>
+
+                        <div class="meal-card">
+                            <h3>🌙 Dinner</h3>
+                            <input type="text" class="meal-input" id="dinnerInput" placeholder="Add dinner item...">
+                            <button class="btn" onclick="addMeal('dinner')" style="width: 100%; margin-top: 0.5rem;">Add</button>
+                            <div class="meal-list" id="dinnerList"></div>
+                        </div>
+
+                        <div class="meal-card">
+                            <h3>🍎 Snacks</h3>
+                            <input type="text" class="meal-input" id="snacksInput" placeholder="Add snack...">
+                            <button class="btn" onclick="addMeal('snacks')" style="width: 100%; margin-top: 0.5rem;">Add</button>
+                            <div class="meal-list" id="snacksList"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="nutrition-tips">
+                    <h3>🥗 Balanced Plate Guide</h3>
+                    <div class="food-groups">
+                        <div class="food-group">
+                            <div class="food-icon">🥦</div>
+                            <h4>Vegetables</h4>
+                            <p>Half your plate</p>
+                        </div>
+                        <div class="food-group">
+                            <div class="food-icon">🍗</div>
+                            <h4>Protein</h4>
+                            <p>Quarter of plate</p>
+                        </div>
+                        <div class="food-group">
+                            <div class="food-icon">🍞</div>
+                            <h4>Grains</h4>
+                            <p>Quarter of plate</p>
+                        </div>
+                        <div class="food-group">
+                            <div class="food-icon">🍎</div>
+                            <h4>Fruits</h4>
+                            <p>1-2 servings/day</p>
+                        </div>
+                        <div class="food-group">
+                            <div class="food-icon">🥛</div>
+                            <h4>Dairy</h4>
+                            <p>2-3 servings/day</p>
+                        </div>
+                        <div class="food-group">
+                            <div class="food-icon">🥑</div>
+                            <h4>Healthy Fats</h4>
+                            <p>Use in moderation</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Hydration Tab -->
+            <div id="hydration" class="tab-content">
+                <div class="hydration-tracker">
+                    <h2>💧 Daily Water Intake</h2>
+                    <p>Recommended: 8 glasses (2 liters) per day</p>
+                    <div class="water-counter" id="waterCounter">0 / 8</div>
+                    <div style="font-size: 4rem; margin: 1rem 0;" id="waterEmoji">🥤</div>
+                    <div class="water-buttons">
+                        <button class="water-btn" onclick="addWater(1)">+ 1 Glass</button>
+                        <button class="water-btn" onclick="addWater(-1)">- 1 Glass</button>
+                        <button class="water-btn" onclick="resetWater()">Reset</button>
+                    </div>
+                </div>
+
+                <div class="nutrition-tips">
+                    <h3>💡 Hydration Tips</h3>
+                    <ul style="list-style: none; padding: 0;">
+                        <li style="padding: 0.5rem 0; padding-left: 1.5rem; position: relative;">
+                            <span style="position: absolute; left: 0;">💧</span>
+                            Drink water first thing in the morning
+                        </li>
+                        <li style="padding: 0.5rem 0; padding-left: 1.5rem; position: relative;">
+                            <span style="position: absolute; left: 0;">💧</span>
+                            Carry a reusable water bottle
+                        </li>
+                        <li style="padding: 0.5rem 0; padding-left: 1.5rem; position: relative;">
+                            <span style="position: absolute; left: 0;">💧</span>
+                            Drink before, during, and after exercise
+                        </li>
+                        <li style="padding: 0.5rem 0; padding-left: 1.5rem; position: relative;">
+                            <span style="position: absolute; left: 0;">💧</span>
+                            Set reminders to drink water regularly
+                        </li>
+                        <li style="padding: 0.5rem 0; padding-left: 1.5rem; position: relative;">
+                            <span style="position: absolute; left: 0;">💧</span>
+                            Eat water-rich foods (cucumbers, watermelon, etc.)
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Calories Tab -->
+            <div id="calories" class="tab-content">
+                <div class="calorie-tracker">
+                    <h2>🔥 Calorie Tracker</h2>
+                    <div class="calorie-input-group">
+                        <input type="number" id="calorieGoal" placeholder="Daily calorie goal (e.g., 2000)" value="2000">
+                        <button class="btn" onclick="setCalorieGoal()">Set Goal</button>
+                    </div>
+                    
+                    <div style="margin: 2rem 0;">
+                        <h3>Add Food</h3>
+                        <div class="calorie-input-group">
+                            <input type="text" id="foodName" placeholder="Food name">
+                            <input type="number" id="foodCalories" placeholder="Calories">
+                            <button class="btn" onclick="addCalories()">Add</button>
+                        </div>
+                    </div>
+
+                    <div style="margin: 2rem 0;">
+                        <h3>Today's Progress</h3>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="calorieProgress" style="width: 0%;">
+                                <span id="calorieText">0 / 2000</span>
+                            </div>
+                        </div>
+                        <p style="text-align: center; color: #666; margin-top: 0.5rem;">
+                            <span id="remainingCalories">2000 calories remaining</span>
+                        </p>
+                    </div>
+
+                    <div id="foodLog"></div>
+                </div>
+            </div>
+
+            <!-- Tips Tab -->
+            <div id="tips" class="tab-content">
+                <div class="nutrition-tips">
+                    <h3>💡 Nutrition & Mental Health</h3>
+                    
+                    <div class="tip-category">
+                        <h4>🧠 Brain-Boosting Foods</h4>
+                        <ul>
+                            <li>Fatty fish (salmon, mackerel) - rich in omega-3s</li>
+                            <li>Blueberries - antioxidants for brain health</li>
+                            <li>Nuts and seeds - vitamin E and healthy fats</li>
+                            <li>Dark chocolate - improves mood and cognition</li>
+                            <li>Leafy greens - folate and vitamins</li>
+                        </ul>
+                    </div>
+
+                    <div class="tip-category">
+                        <h4>😊 Mood-Boosting Nutrients</h4>
+                        <ul>
+                            <li>Omega-3 fatty acids - reduce depression symptoms</li>
+                            <li>Vitamin D - supports serotonin production</li>
+                            <li>B vitamins - energy and mood regulation</li>
+                            <li>Magnesium - reduces anxiety and stress</li>
+                            <li>Probiotics - gut-brain connection</li>
+                        </ul>
+                    </div>
+
+                    <div class="tip-category">
+                        <h4>⚡ Energy & Focus</h4>
+                        <ul>
+                            <li>Eat regular, balanced meals throughout the day</li>
+                            <li>Include protein with every meal for sustained energy</li>
+                            <li>Limit sugar and processed foods to avoid energy crashes</li>
+                            <li>Stay hydrated - dehydration affects concentration</li>
+                            <li>Don't skip breakfast - fuel your morning</li>
+                        </ul>
+                    </div>
+
+                    <div class="tip-category">
+                        <h4>😴 Better Sleep Through Diet</h4>
+                        <ul>
+                            <li>Avoid caffeine 6 hours before bedtime</li>
+                            <li>Eat dinner 2-3 hours before sleep</li>
+                            <li>Try tryptophan-rich foods (turkey, milk, bananas)</li>
+                            <li>Avoid heavy, spicy, or fatty foods late at night</li>
+                            <li>Consider herbal tea (chamomile, valerian)</li>
+                        </ul>
+                    </div>
+
+                    <div class="tip-category">
+                        <h4>🎯 Healthy Eating Habits</h4>
+                        <ul>
+                            <li>Practice mindful eating - slow down and savor</li>
+                            <li>Plan meals ahead to reduce stress</li>
+                            <li>Cook at home when possible for better control</li>
+                            <li>Listen to your hunger and fullness cues</li>
+                            <li>Don't use food as a reward or punishment</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div style="text-align: center; margin: 2rem 0;">
+                <a href="../index.html" class="btn">← Back to Home</a>
+            </div>
+        </div>
+    </main>
+
+    <script src="../app.js"></script>
+    <script>
+        let meals = {
+            breakfast: [],
+            lunch: [],
+            dinner: [],
+            snacks: []
+        };
+
+        let waterCount = 0;
+        let calorieGoal = 2000;
+        let caloriesConsumed = 0;
+        let foodLog = [];
+
+        // Load data from localStorage
+        function loadData() {
+            const storedMeals = MHStorage.get(MHKeys.NUTRITION_MEALS);
+            const storedWater = MHStorage.get(MHKeys.NUTRITION_WATER);
+            const storedCalories = MHStorage.get(MHKeys.NUTRITION_CALORIES);
+
+            if (storedMeals) meals = storedMeals;
+            if (storedWater) waterCount = storedWater;
+            if (storedCalories) {
+                calorieGoal = storedCalories.goal || 2000;
+                caloriesConsumed = storedCalories.consumed || 0;
+                foodLog = storedCalories.log || [];
+                document.getElementById('calorieGoal').value = calorieGoal;
+            }
+
+            renderMeals();
+            updateWaterDisplay();
+            updateCalorieDisplay();
+        }
+
+        function saveData() {
+            MHStorage.set(MHKeys.NUTRITION_MEALS, meals);
+            MHStorage.set(MHKeys.NUTRITION_WATER, waterCount);
+            MHStorage.set(MHKeys.NUTRITION_CALORIES, {
+                goal: calorieGoal,
+                consumed: caloriesConsumed,
+                log: foodLog
+            });
+        }
+
+        function switchTab(tabName) {
+            // Hide all tab contents
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+
+            // Show selected tab
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        function addMeal(mealType) {
+            const input = document.getElementById(`${mealType}Input`);
+            const value = input.value.trim();
+
+            if (value) {
+                meals[mealType].push(value);
+                input.value = '';
+                saveData();
+                renderMeals();
+            }
+        }
+
+        function removeMeal(mealType, index) {
+            meals[mealType].splice(index, 1);
+            saveData();
+            renderMeals();
+        }
+
+        function renderMeals() {
+            Object.keys(meals).forEach(mealType => {
+                const list = document.getElementById(`${mealType}List`);
+                list.innerHTML = meals[mealType].map((item, index) => `
+                    <div class="meal-item">
+                        <span>${item}</span>
+                        <button class="remove-meal" onclick="removeMeal('${mealType}', ${index})">✕</button>
+                    </div>
+                `).join('');
+            });
+        }
+
+        function addWater(amount) {
+            waterCount = Math.max(0, waterCount + amount);
+            saveData();
+            updateWaterDisplay();
+        }
+
+        function resetWater() {
+            waterCount = 0;
+            saveData();
+            updateWaterDisplay();
+        }
+
+        function updateWaterDisplay() {
+            document.getElementById('waterCounter').textContent = `${waterCount} / 8`;
+            const emoji = waterCount >= 8 ? '🎉' : waterCount >= 4 ? '💧' : '🥤';
+            document.getElementById('waterEmoji').textContent = emoji;
+        }
+
+        function setCalorieGoal() {
+            const goal = parseInt(document.getElementById('calorieGoal').value);
+            if (goal > 0) {
+                calorieGoal = goal;
+                saveData();
+                updateCalorieDisplay();
+            }
+        }
+
+        function addCalories() {
+            const name = document.getElementById('foodName').value.trim();
+            const calories = parseInt(document.getElementById('foodCalories').value);
+
+            if (name && calories > 0) {
+                foodLog.push({ name, calories, time: new Date().toLocaleTimeString() });
+                caloriesConsumed += calories;
+                
+                document.getElementById('foodName').value = '';
+                document.getElementById('foodCalories').value = '';
+                
+                saveData();
+                updateCalorieDisplay();
+            }
+        }
+
+        function updateCalorieDisplay() {
+            const percentage = Math.min((caloriesConsumed / calorieGoal) * 100, 100);
+            document.getElementById('calorieProgress').style.width = percentage + '%';
+            document.getElementById('calorieText').textContent = `${caloriesConsumed} / ${calorieGoal}`;
+            
+            const remaining = calorieGoal - caloriesConsumed;
+            document.getElementById('remainingCalories').textContent = 
+                remaining > 0 ? `${remaining} calories remaining` : `${Math.abs(remaining)} calories over goal`;
+
+            const logContainer = document.getElementById('foodLog');
+            if (foodLog.length > 0) {
+                logContainer.innerHTML = `
+                    <h3>Today's Food Log</h3>
+                    ${foodLog.map(item => `
+                        <div style="background: #f8f9fa; padding: 0.8rem; margin: 0.5rem 0; border-radius: 5px; display: flex; justify-content: space-between;">
+                            <span>${item.name}</span>
+                            <span style="color: #667eea; font-weight: bold;">${item.calories} cal</span>
+                        </div>
+                    `).join('')}
+                `;
+            }
+        }
+
+        // Initialize
+        loadData();
+    </script>
+</body>
+</html>

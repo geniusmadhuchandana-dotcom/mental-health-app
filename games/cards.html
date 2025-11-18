@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emotion Cards - Mental Health Games</title>
+    <link rel="stylesheet" href="../styles.css">
+    <style>
+        .cards-container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .game-board {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 1rem;
+            margin: 2rem 0;
+            padding: 2rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .card {
+            aspect-ratio: 3/4;
+            background: white;
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            transform-style: preserve-3d;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .card:hover:not(.matched):not(.flipped) {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+        }
+
+        .card.flipped {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        .card.matched {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            animation: matchPulse 0.5s ease-in-out;
+        }
+
+        @keyframes matchPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .card-back {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 100%;
+        }
+
+        .card-emoji {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .card-text {
+            font-size: 0.9rem;
+            font-weight: bold;
+            text-align: center;
+            padding: 0 0.5rem;
+        }
+
+        .card-front {
+            font-size: 3rem;
+            color: #667eea;
+        }
+
+        .stats-panel {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 1rem;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: #666;
+            margin-top: 0.3rem;
+        }
+
+        .controls {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 2rem 0;
+        }
+
+        .btn {
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .difficulty-selector {
+            text-align: center;
+            margin: 2rem 0;
+        }
+
+        .difficulty-selector select {
+            padding: 0.8rem;
+            font-size: 1rem;
+            border-radius: 8px;
+            border: 2px solid #667eea;
+            background: white;
+            cursor: pointer;
+            min-width: 200px;
+        }
+
+        .message-box {
+            background: #d4edda;
+            border-left: 4px solid #28a745;
+            padding: 1rem;
+            border-radius: 5px;
+            margin: 1rem 0;
+            text-align: center;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .info-box {
+            background: #f0f7ff;
+            border-left: 4px solid #667eea;
+            padding: 1rem;
+            border-radius: 5px;
+            margin: 2rem 0;
+        }
+
+        .info-box h3 {
+            color: #667eea;
+            margin-bottom: 0.5rem;
+        }
+
+        .timer {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #667eea;
+            text-align: center;
+            margin: 1rem 0;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>🃏 Emotion Cards</h1>
+        <p>Match emotions with their coping strategies</p>
+    </header>
+
+    <main>
+        <div class="cards-container">
+            <div class="info-box">
+                <h3>How to Play</h3>
+                <p>Match emotion cards with their corresponding coping strategy cards. Click two cards to flip them. If they match, they stay revealed. Match all pairs to win!</p>
+            </div>
+
+            <div class="difficulty-selector">
+                <label for="difficultySelect"><strong>Choose Difficulty:</strong></label>
+                <select id="difficultySelect" onchange="changeDifficulty()">
+                    <option value="easy">Easy (8 cards)</option>
+                    <option value="medium" selected>Medium (12 cards)</option>
+                    <option value="hard">Hard (16 cards)</option>
+                    <option value="expert">Expert (20 cards)</option>
+                </select>
+            </div>
+
+            <div class="stats-panel">
+                <h3>Game Stats</h3>
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <div class="stat-value" id="matchesFound">0</div>
+                        <div class="stat-label">Matches Found</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="movesCount">0</div>
+                        <div class="stat-label">Moves</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="timeElapsed">0:00</div>
+                        <div class="stat-label">Time</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="bestScore">-</div>
+                        <div class="stat-label">Best Time</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="game-board" id="gameBoard"></div>
+
+            <div class="message-box hidden" id="winMessage">
+                🎉 Congratulations! You matched all the emotions! 🎉
+            </div>
+
+            <div class="controls">
+                <button class="btn btn-primary" onclick="resetGame()">🔄 New Game</button>
+                <a href="../index.html" class="btn btn-primary">← Back to Home</a>
+            </div>
+
+            <div class="info-box">
+                <h3>💡 Learn About Emotions</h3>
+                <p>Each pair teaches you about an emotion and a healthy way to cope with it. Understanding our emotions and having coping strategies is key to mental wellness!</p>
+            </div>
+        </div>
+    </main>
+
+    <script src="../app.js"></script>
+    <script>
+        const emotionPairs = [
+            { emotion: { emoji: '😰', text: 'Anxiety' }, coping: { emoji: '🧘', text: 'Deep Breathing' } },
+            { emotion: { emoji: '😢', text: 'Sadness' }, coping: { emoji: '📝', text: 'Journaling' } },
+            { emotion: { emoji: '😠', text: 'Anger' }, coping: { emoji: '🏃', text: 'Exercise' } },
+            { emotion: { emoji: '😨', text: 'Fear' }, coping: { emoji: '🤝', text: 'Reach Out' } },
+            { emotion: { emoji: '😞', text: 'Loneliness' }, coping: { emoji: '📞', text: 'Call Friend' } },
+            { emotion: { emoji: '😖', text: 'Stress' }, coping: { emoji: '🎵', text: 'Listen Music' } },
+            { emotion: { emoji: '😔', text: 'Grief' }, coping: { emoji: '💭', text: 'Share Memories' } },
+            { emotion: { emoji: '😕', text: 'Confusion' }, coping: { emoji: '📖', text: 'Seek Info' } },
+            { emotion: { emoji: '😤', text: 'Frustration' }, coping: { emoji: '🎨', text: 'Creative Outlet' } },
+            { emotion: { emoji: '😟', text: 'Worry' }, coping: { emoji: '✍️', text: 'Make a Plan' } }
+        ];
+
+        let difficulty = 'medium';
+        let cards = [];
+        let flippedCards = [];
+        let matchesFound = 0;
+        let movesCount = 0;
+        let gameStartTime = null;
+        let timerInterval = null;
+        let bestTimes = {};
+
+        function getDifficultyPairs() {
+            const counts = { easy: 4, medium: 6, hard: 8, expert: 10 };
+            return emotionPairs.slice(0, counts[difficulty]);
+        }
+
+        function createCards() {
+            const pairs = getDifficultyPairs();
+            cards = [];
+            
+            pairs.forEach((pair, index) => {
+                cards.push({
+                    id: `emotion-${index}`,
+                    pairId: index,
+                    type: 'emotion',
+                    emoji: pair.emotion.emoji,
+                    text: pair.emotion.text,
+                    matched: false
+                });
+                cards.push({
+                    id: `coping-${index}`,
+                    pairId: index,
+                    type: 'coping',
+                    emoji: pair.coping.emoji,
+                    text: pair.coping.text,
+                    matched: false
+                });
+            });
+            
+            shuffleArray(cards);
+        }
+
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        function renderBoard() {
+            const board = document.getElementById('gameBoard');
+            board.innerHTML = '';
+            
+            cards.forEach((card, index) => {
+                const cardElement = document.createElement('div');
+                cardElement.className = 'card';
+                cardElement.dataset.index = index;
+                
+                cardElement.innerHTML = `
+                    <div class="card-front">🎴</div>
+                `;
+                
+                cardElement.onclick = () => flipCard(index);
+                board.appendChild(cardElement);
+            });
+        }
+
+        function flipCard(index) {
+            const card = cards[index];
+            const cardElement = document.querySelector(`[data-index="${index}"]`);
+            
+            if (card.matched || flippedCards.length >= 2 || flippedCards.some(f => f.index === index)) {
+                return;
+            }
+
+            if (!gameStartTime) {
+                startTimer();
+            }
+
+            cardElement.classList.add('flipped');
+            cardElement.innerHTML = `
+                <div class="card-back">
+                    <div class="card-emoji">${card.emoji}</div>
+                    <div class="card-text">${card.text}</div>
+                </div>
+            `;
+            
+            flippedCards.push({ index, card });
+
+            if (flippedCards.length === 2) {
+                movesCount++;
+                updateStats();
+                checkMatch();
+            }
+        }
+
+        function checkMatch() {
+            const [first, second] = flippedCards;
+            
+            setTimeout(() => {
+                if (first.card.pairId === second.card.pairId) {
+                    // Match found!
+                    first.card.matched = true;
+                    second.card.matched = true;
+                    
+                    const firstElement = document.querySelector(`[data-index="${first.index}"]`);
+                    const secondElement = document.querySelector(`[data-index="${second.index}"]`);
+                    
+                    firstElement.classList.remove('flipped');
+                    firstElement.classList.add('matched');
+                    secondElement.classList.remove('flipped');
+                    secondElement.classList.add('matched');
+                    
+                    matchesFound++;
+                    updateStats();
+                    
+                    if (matchesFound === getDifficultyPairs().length) {
+                        gameWon();
+                    }
+                } else {
+                    // No match, flip back
+                    const firstElement = document.querySelector(`[data-index="${first.index}"]`);
+                    const secondElement = document.querySelector(`[data-index="${second.index}"]`);
+                    
+                    firstElement.classList.remove('flipped');
+                    secondElement.classList.remove('flipped');
+                    
+                    firstElement.innerHTML = '<div class="card-front">🎴</div>';
+                    secondElement.innerHTML = '<div class="card-front">🎴</div>';
+                }
+                
+                flippedCards = [];
+            }, 800);
+        }
+
+        function startTimer() {
+            gameStartTime = Date.now();
+            timerInterval = setInterval(updateTimer, 1000);
+        }
+
+        function stopTimer() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+        }
+
+        function updateTimer() {
+            if (!gameStartTime) return;
+            
+            const elapsed = Math.floor((Date.now() - gameStartTime) / 1000);
+            const minutes = Math.floor(elapsed / 60);
+            const seconds = elapsed % 60;
+            document.getElementById('timeElapsed').textContent = 
+                `${minutes}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        function updateStats() {
+            document.getElementById('matchesFound').textContent = matchesFound;
+            document.getElementById('movesCount').textContent = movesCount;
+            
+            const saved = MHStorage.get(MHKeys.CARDS_BEST_TIMES) || {};
+            if (saved[difficulty]) {
+                const mins = Math.floor(saved[difficulty] / 60);
+                const secs = saved[difficulty] % 60;
+                document.getElementById('bestScore').textContent = 
+                    `${mins}:${secs.toString().padStart(2, '0')}`;
+            } else {
+                document.getElementById('bestScore').textContent = '-';
+            }
+        }
+
+        function gameWon() {
+            stopTimer();
+            const timeElapsed = Math.floor((Date.now() - gameStartTime) / 1000);
+            
+            document.getElementById('winMessage').classList.remove('hidden');
+            
+            // Save best time
+            const saved = MHStorage.get(MHKeys.CARDS_BEST_TIMES) || {};
+            if (!saved[difficulty] || timeElapsed < saved[difficulty]) {
+                saved[difficulty] = timeElapsed;
+                MHStorage.set(MHKeys.CARDS_BEST_TIMES, saved);
+                updateStats();
+            }
+            
+            // Save game stats
+            const stats = MHStorage.get(MHKeys.CARDS_STATS) || [];
+            stats.push({
+                date: new Date().toISOString(),
+                difficulty,
+                moves: movesCount,
+                time: timeElapsed,
+                matches: matchesFound
+            });
+            MHStorage.set(MHKeys.CARDS_STATS, stats);
+        }
+
+        function resetGame() {
+            stopTimer();
+            matchesFound = 0;
+            movesCount = 0;
+            gameStartTime = null;
+            flippedCards = [];
+            
+            document.getElementById('winMessage').classList.add('hidden');
+            document.getElementById('timeElapsed').textContent = '0:00';
+            
+            createCards();
+            renderBoard();
+            updateStats();
+        }
+
+        function changeDifficulty() {
+            difficulty = document.getElementById('difficultySelect').value;
+            resetGame();
+        }
+
+        // Initialize
+        createCards();
+        renderBoard();
+        updateStats();
+    </script>
+</body>
+</html>

@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Go Fish - Mental Health Games</title>
+    <link rel="stylesheet" href="../styles.css">
+    <style>
+        .game-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .game-board {
+            display: grid;
+            grid-template-rows: auto 1fr auto;
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+
+        .player-area {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .player-area h3 {
+            margin-bottom: 1rem;
+            color: #667eea;
+        }
+
+        .hand {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            min-height: 120px;
+            justify-content: center;
+        }
+
+        .card {
+            width: 70px;
+            height: 100px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+        }
+
+        .card:hover:not(.ai-card) {
+            transform: translateY(-10px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .card.selected {
+            transform: translateY(-15px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.6);
+            border: 3px solid #ffd700;
+        }
+
+        .rank {
+            font-size: 1.5rem;
+        }
+
+        .suit {
+            font-size: 1.2rem;
+        }
+
+        .card-back {
+            background: linear-gradient(135deg, #2d3436 0%, #636e72 100%);
+            font-size: 2rem;
+        }
+
+        .status-area {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .message {
+            font-size: 1.2rem;
+            color: #333;
+            margin: 1rem 0;
+            min-height: 3rem;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+
+        .stat-box {
+            background: #f8f9fa;
+            padding: 1rem;
+            border-radius: 8px;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .controls {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .rank-selector {
+            display: flex;
+            gap: 0.5rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 1rem 0;
+        }
+
+        .rank-btn {
+            padding: 0.8rem 1.2rem;
+            border: 2px solid #667eea;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .rank-btn:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .game-over {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .winner {
+            font-size: 2rem;
+            font-weight: bold;
+        }
+
+        .instructions {
+            background: #f8f9fa;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+        }
+
+        .instructions h3 {
+            color: #667eea;
+            margin-bottom: 0.5rem;
+        }
+
+        /* Tutorial Modal Styles */
+        .tutorial-modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.8);
+            overflow-y: auto;
+        }
+
+        .tutorial-modal.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        .tutorial-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            max-width: 700px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+            box-shadow: 0 10px 50px rgba(0,0,0,0.5);
+        }
+
+        .close-tutorial {
+            position: absolute;
+            right: 1rem;
+            top: 1rem;
+            font-size: 2rem;
+            cursor: pointer;
+            color: #999;
+            transition: color 0.3s;
+        }
+
+        .close-tutorial:hover {
+            color: #333;
+        }
+
+        .tutorial-content h2 {
+            color: #667eea;
+            margin-bottom: 1rem;
+        }
+
+        .tutorial-step {
+            margin: 1.5rem 0;
+            padding: 1rem;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .tutorial-step h3 {
+            color: #333;
+            margin-bottom: 0.5rem;
+        }
+
+        .step-number {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 30px;
+            height: 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 50%;
+            font-weight: bold;
+            margin-right: 0.5rem;
+        }
+
+        .card-demo {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 50px;
+            height: 70px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 6px;
+            color: white;
+            font-weight: bold;
+            margin: 0 0.25rem;
+            font-size: 1.2rem;
+        }
+
+        .benefit-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin: 1.5rem 0;
+        }
+
+        .benefit-box h4 {
+            margin-top: 0;
+        }
+
+        .quick-guide {
+            background: #fff9c4;
+            border-left: 4px solid #ffd600;
+            padding: 1rem;
+            border-radius: 5px;
+            margin: 1rem 0;
+        }
+
+        .quick-guide h4 {
+            color: #f57c00;
+            margin-top: 0;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>🐟 Go Fish</h1>
+        <p>Collect sets of four matching cards!</p>
+    </header>
+
+    <main>
+        <div class="game-container">
+            <div class="quick-guide">
+                <h4>⚡ Quick Start</h4>
+                <p><strong>1.</strong> Click "New Game" to get 7 cards each</p>
+                <p><strong>2.</strong> Click a rank button to ask AI for that card</p>
+                <p><strong>3.</strong> Collect sets of 4 matching ranks to score points</p>
+                <p><strong>4.</strong> <a href="#" onclick="showTutorial(); return false;" style="color: #667eea; font-weight: bold;">View Full Tutorial →</a></p>
+            </div>
+
+            <div class="game-board">
+                <div class="player-area">
+                    <h3>🤖 AI Opponent</h3>
+                    <div class="hand" id="aiHand"></div>
+                    <p style="margin-top: 1rem; text-align: center;">Cards: <span id="aiCardCount">0</span> | Sets: <span id="aiSets">0</span></p>
+                </div>
+
+                <div class="status-area">
+                    <h2>Game Status</h2>
+                    <div class="message" id="message">Click "New Game" to start!</div>
+                    
+                    <div id="rankSelector" class="rank-selector" style="display: none;"></div>
+                    
+                    <div class="stats">
+                        <div class="stat-box">
+                            <div class="stat-label">Deck Remaining</div>
+                            <div class="stat-value" id="deckCount">0</div>
+                        </div>
+                    </div>
+
+                    <div id="gameOverBox" class="game-over" style="display: none;">
+                        <div class="winner" id="winnerText"></div>
+                        <p id="resultText"></p>
+                    </div>
+
+                    <div class="controls">
+                        <button class="btn btn-primary" onclick="newGame()">🎮 New Game</button>
+                        <button class="btn btn-success" id="fishBtn" onclick="drawFromDeck()" style="display: none;">🐟 Go Fish!</button>
+                        <button class="btn btn-primary" onclick="showTutorial()">❓ How to Play</button>
+                        <a href="../index.html" class="btn btn-primary">← Back to Home</a>
+                    </div>
+                </div>
+
+                <div class="player-area">
+                    <h3>👤 Your Hand</h3>
+                    <div class="hand" id="playerHand"></div>
+                    <p style="margin-top: 1rem; text-align: center;">Cards: <span id="playerCardCount">0</span> | Sets: <span id="playerSets">0</span></p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Tutorial Modal -->
+    <div class="tutorial-modal" id="tutorialModal">
+        <div class="tutorial-content">
+            <span class="close-tutorial" onclick="closeTutorial()">×</span>
+            <h2>🎯 How to Play Go Fish</h2>
+            
+            <div class="tutorial-step">
+                <h3>🎯 Objective</h3>
+                <p>Collect the most <strong>sets of 4 cards</strong> with the same rank (e.g., four 7s, four Queens). First to collect the most sets wins!</p>
+            </div>
+
+            <div class="tutorial-step">
+                <h3><span class="step-number">1</span> The Deck</h3>
+                <p>Standard 52-card deck with 4 suits: ♥ Hearts, ♦ Diamonds, ♣ Clubs, ♠ Spades</p>
+                <p><strong>Goal:</strong> Collect all 4 cards of the same rank:</p>
+                <p><span class="card-demo">7<br>♥</span><span class="card-demo">7<br>♦</span><span class="card-demo">7<br>♣</span><span class="card-demo">7<br>♠</span> = One complete set!</p>
+            </div>
+
+            <div class="tutorial-step">
+                <h3><span class="step-number">2</span> Starting the Game</h3>
+                <p><strong>Deal:</strong> Click "New Game" to deal 7 cards to you and the AI</p>
+                <p><strong>Remaining Deck:</strong> Rest of cards form the "fishing pond"</p>
+                <p><strong>Auto-Sets:</strong> If you're dealt a set of 4, it's automatically scored</p>
+                <p><strong>First Turn:</strong> You go first!</p>
+            </div>
+
+            <div class="tutorial-step">
+                <h3><span class="step-number">3</span> Your Turn</h3>
+                <p><strong>Step 1:</strong> Look at your hand and pick a rank you have</p>
+                <p><strong>Step 2:</strong> Click the rank button to ask AI for that card</p>
+                <p><strong>Example:</strong> If you have 7♥, 7♣, click "7" to ask for more 7s</p>
+                <p><strong>If AI Has It:</strong> You get the card(s) and go again!</p>
+                <p><strong>If AI Doesn't:</strong> AI says "Go Fish!" - click button to draw from deck</p>
+                <p><strong>Complete Sets:</strong> When you get all 4, they're automatically scored</p>
+            </div>
+
+            <div class="tutorial-step">
+                <h3><span class="step-number">4</span> AI's Turn</h3>
+                <p><strong>AI Asks:</strong> Computer asks you for a rank it has</p>
+                <p><strong>You Give:</strong> If you have it, AI takes your card(s)</p>
+                <p><strong>Go Fish:</strong> If you don't have it, AI draws from deck</p>
+                <p><strong>Auto-Play:</strong> AI's turn happens automatically</p>
+            </div>
+
+            <div class="tutorial-step">
+                <h3><span class="step-number">5</span> Winning the Game</h3>
+                <p><strong>Game Ends:</strong> When all cards are gone from deck and hands</p>
+                <p><strong>Count Sets:</strong> Player with most sets wins!</p>
+                <p><strong>Tie Breaker:</strong> Equal sets = tie game</p>
+                <p><strong>Victory:</strong> Collect more sets than AI to win!</p>
+            </div>
+
+            <div class="tutorial-step">
+                <h3>💡 Winning Strategies</h3>
+                <p><strong>Ask Smart:</strong> Only ask for ranks you already have in your hand</p>
+                <p><strong>Remember Cards:</strong> Track which ranks AI has asked for</p>
+                <p><strong>Build Sets:</strong> Focus on ranks where you have 2-3 cards</p>
+                <p><strong>Memory Game:</strong> Remember what you've seen to predict AI's hand</p>
+                <p><strong>Multiple Cards:</strong> If you ask for 7s and AI has two, you get BOTH!</p>
+                <p><strong>Chain Turns:</strong> Keep getting cards right to take multiple turns</p>
+                <p><strong>Finish Strong:</strong> Complete sets before AI can ask for those cards</p>
+            </div>
+
+            <div class="benefit-box">
+                <h4>🧠 Brain Benefits</h4>
+                <p><strong>✓ Memory Enhancement:</strong> Remember which cards have been asked for</p>
+                <p><strong>✓ Strategic Thinking:</strong> Plan which ranks to ask for</p>
+                <p><strong>✓ Probability Skills:</strong> Calculate odds of getting needed cards</p>
+                <p><strong>✓ Pattern Recognition:</strong> Spot which sets are close to completion</p>
+                <p><strong>✓ Attention Training:</strong> Track multiple cards and sets</p>
+                <p><strong>✓ Social Skills:</strong> Practice turn-taking and sportsmanship</p>
+                <p><strong>✓ Deductive Reasoning:</strong> Infer opponent's hand from their questions</p>
+            </div>
+
+            <div class="tutorial-step">
+                <h3>🎮 Game Interface</h3>
+                <p><strong>Your Hand:</strong> Bottom panel shows your cards (you can see them)</p>
+                <p><strong>AI Hand:</strong> Top panel shows AI's cards (face-down)</p>
+                <p><strong>Rank Buttons:</strong> Click to ask AI for that rank</p>
+                <p><strong>Go Fish Button:</strong> Appears when you need to draw from deck</p>
+                <p><strong>Deck Count:</strong> Shows how many cards left in fishing pond</p>
+                <p><strong>Sets Counter:</strong> Displays sets collected by each player</p>
+            </div>
+
+            <div class="tutorial-step">
+                <h3>📝 Important Rules</h3>
+                <p><strong>Must Have It:</strong> You can only ask for ranks you already have</p>
+                <p><strong>Give All:</strong> If opponent has multiple cards of requested rank, you get ALL of them</p>
+                <p><strong>Keep Going:</strong> If you get what you asked for, take another turn</p>
+                <p><strong>Empty Hand:</strong> If you run out of cards, draw from deck (if available)</p>
+            </div>
+
+            <button class="btn btn-primary" onclick="closeTutorial()" style="margin-top: 1rem; width: 100%;">Got it! Let's Play</button>
+        </div>
+    </div>
+
+    <script>
+        function showTutorial() {
+            document.getElementById('tutorialModal').classList.add('show');
+        }
+
+        function closeTutorial() {
+            document.getElementById('tutorialModal').classList.remove('show');
+        }
+
+        const ranks = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+        const suits = ['♥', '♦', '♣', '♠'];
+        
+        let deck = [];
+        let playerHand = [];
+        let aiHand = [];
+        let playerSets = 0;
+        let aiSets = 0;
+        let gameActive = false;
+        let currentTurn = 'player';
+
+        function createDeck() {
+            deck = [];
+            for (let rank of ranks) {
+                for (let suit of suits) {
+                    deck.push({ rank, suit });
+                }
+            }
+            // Shuffle
+            for (let i = deck.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [deck[i], deck[j]] = [deck[j], deck[i]];
+            }
+        }
+
+        function dealCards() {
+            playerHand = [];
+            aiHand = [];
+            
+            // Deal 7 cards to each player
+            for (let i = 0; i < 7; i++) {
+                playerHand.push(deck.pop());
+                aiHand.push(deck.pop());
+            }
+            
+            checkForSets('player');
+            checkForSets('ai');
+        }
+
+        function checkForSets(player) {
+            const hand = player === 'player' ? playerHand : aiHand;
+            const rankCounts = {};
+            
+            hand.forEach(card => {
+                rankCounts[card.rank] = (rankCounts[card.rank] || 0) + 1;
+            });
+            
+            Object.keys(rankCounts).forEach(rank => {
+                if (rankCounts[rank] === 4) {
+                    // Remove the set
+                    for (let i = hand.length - 1; i >= 0; i--) {
+                        if (hand[i].rank === rank) {
+                            hand.splice(i, 1);
+                        }
+                    }
+                    
+                    if (player === 'player') {
+                        playerSets++;
+                        setMessage(`You completed a set of ${rank}s! 🎉`);
+                    } else {
+                        aiSets++;
+                        setMessage(`AI completed a set of ${rank}s!`);
+                    }
+                }
+            });
+        }
+
+        function renderHands() {
+            const playerHandEl = document.getElementById('playerHand');
+            const aiHandEl = document.getElementById('aiHand');
+            
+            playerHandEl.innerHTML = playerHand.map(card => `
+                <div class="card">
+                    <div class="rank">${card.rank}</div>
+                    <div class="suit">${card.suit}</div>
+                </div>
+            `).join('');
+            
+            aiHandEl.innerHTML = aiHand.map(() => `
+                <div class="card card-back">🃏</div>
+            `).join('');
+            
+            document.getElementById('playerCardCount').textContent = playerHand.length;
+            document.getElementById('aiCardCount').textContent = aiHand.length;
+            document.getElementById('playerSets').textContent = playerSets;
+            document.getElementById('aiSets').textContent = aiSets;
+            document.getElementById('deckCount').textContent = deck.length;
+        }
+
+        function showRankSelector() {
+            const selector = document.getElementById('rankSelector');
+            const availableRanks = [...new Set(playerHand.map(c => c.rank))];
+            
+            if (availableRanks.length === 0) {
+                setMessage('No cards to ask for!');
+                endTurn();
+                return;
+            }
+            
+            selector.innerHTML = availableRanks.map(rank => `
+                <button class="rank-btn" onclick="askForRank('${rank}')">${rank}</button>
+            `).join('');
+            selector.style.display = 'flex';
+        }
+
+        function askForRank(rank) {
+            document.getElementById('rankSelector').style.display = 'none';
+            
+            const aiCards = aiHand.filter(c => c.rank === rank);
+            
+            if (aiCards.length > 0) {
+                // AI has the card(s)
+                aiCards.forEach(() => {
+                    const index = aiHand.findIndex(c => c.rank === rank);
+                    playerHand.push(aiHand.splice(index, 1)[0]);
+                });
+                
+                setMessage(`AI had ${aiCards.length} ${rank}(s)! You get another turn.`);
+                checkForSets('player');
+                renderHands();
+                
+                if (checkGameOver()) return;
+                
+                setTimeout(() => {
+                    if (playerHand.length > 0) {
+                        showRankSelector();
+                    } else {
+                        endTurn();
+                    }
+                }, 1500);
+            } else {
+                // Go Fish!
+                setMessage('Go Fish! 🐟');
+                document.getElementById('fishBtn').style.display = 'block';
+            }
+        }
+
+        function drawFromDeck() {
+            document.getElementById('fishBtn').style.display = 'none';
+            
+            if (deck.length > 0) {
+                const card = deck.pop();
+                playerHand.push(card);
+                setMessage(`You drew a ${card.rank}${card.suit}`);
+                checkForSets('player');
+                renderHands();
+            }
+            
+            if (checkGameOver()) return;
+            
+            setTimeout(endTurn, 1000);
+        }
+
+        function endTurn() {
+            currentTurn = currentTurn === 'player' ? 'ai' : 'player';
+            
+            if (currentTurn === 'ai') {
+                setTimeout(aiTurn, 1000);
+            } else {
+                setMessage('Your turn! Ask AI for a rank.');
+                showRankSelector();
+            }
+        }
+
+        function aiTurn() {
+            if (aiHand.length === 0) {
+                if (deck.length > 0) {
+                    aiHand.push(deck.pop());
+                    renderHands();
+                } else {
+                    checkGameOver();
+                    return;
+                }
+            }
+            
+            // AI asks for a random rank from its hand
+            const randomCard = aiHand[Math.floor(Math.random() * aiHand.length)];
+            const askedRank = randomCard.rank;
+            
+            const playerCards = playerHand.filter(c => c.rank === askedRank);
+            
+            if (playerCards.length > 0) {
+                // Player has the card
+                playerCards.forEach(() => {
+                    const index = playerHand.findIndex(c => c.rank === askedRank);
+                    aiHand.push(playerHand.splice(index, 1)[0]);
+                });
+                
+                setMessage(`AI asked for ${askedRank}s. You had ${playerCards.length}!`);
+                checkForSets('ai');
+                renderHands();
+                
+                if (checkGameOver()) return;
+                
+                setTimeout(aiTurn, 1500);
+            } else {
+                // AI goes fishing
+                setMessage(`AI asked for ${askedRank}s. Go Fish!`);
+                
+                setTimeout(() => {
+                    if (deck.length > 0) {
+                        aiHand.push(deck.pop());
+                        setMessage('AI drew a card.');
+                        checkForSets('ai');
+                        renderHands();
+                    }
+                    
+                    if (checkGameOver()) return;
+                    
+                    setTimeout(() => {
+                        currentTurn = 'player';
+                        setMessage('Your turn! Ask AI for a rank.');
+                        showRankSelector();
+                    }, 1000);
+                }, 1000);
+            }
+        }
+
+        function checkGameOver() {
+            if (deck.length === 0 && (playerHand.length === 0 || aiHand.length === 0)) {
+                endGame();
+                return true;
+            }
+            return false;
+        }
+
+        function endGame() {
+            gameActive = false;
+            document.getElementById('rankSelector').style.display = 'none';
+            const gameOverBox = document.getElementById('gameOverBox');
+            const winnerText = document.getElementById('winnerText');
+            const resultText = document.getElementById('resultText');
+            
+            gameOverBox.style.display = 'block';
+            
+            if (playerSets > aiSets) {
+                winnerText.textContent = '🎉 You Won!';
+                resultText.textContent = `Your Sets: ${playerSets} | AI Sets: ${aiSets}`;
+            } else if (aiSets > playerSets) {
+                winnerText.textContent = '😞 AI Won!';
+                resultText.textContent = `AI Sets: ${aiSets} | Your Sets: ${playerSets}`;
+            } else {
+                winnerText.textContent = '🤝 Tie Game!';
+                resultText.textContent = `Both: ${playerSets} sets`;
+            }
+        }
+
+        function setMessage(msg) {
+            document.getElementById('message').textContent = msg;
+        }
+
+        function newGame() {
+            playerSets = 0;
+            aiSets = 0;
+            gameActive = true;
+            currentTurn = 'player';
+            
+            document.getElementById('gameOverBox').style.display = 'none';
+            document.getElementById('rankSelector').style.display = 'none';
+            document.getElementById('fishBtn').style.display = 'none';
+            
+            createDeck();
+            dealCards();
+            renderHands();
+            
+            setMessage('Your turn! Ask AI for a rank.');
+            showRankSelector();
+        }
+
+        // Initialize
+        renderHands();
+    </script>
+</body>
+</html>

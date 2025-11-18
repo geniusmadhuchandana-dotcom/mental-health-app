@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Positive Affirmations — Mental Health Games</title>
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+  <main class="container game-root small">
+    <h1>Positive Affirmations</h1>
+    <p>Read and repeat these affirmations. You can also save your favorites.</p>
+
+    <div id="affirmation" style="font-size:1.4rem;font-weight:500;text-align:center;margin:32px 0;padding:24px;background:linear-gradient(135deg,#a7f3d0,#60a5fa);border-radius:12px;color:#063;min-height:100px;display:flex;align-items:center;justify-content:center">
+      Click "New Affirmation" to begin
+    </div>
+
+    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+      <button id="next" class="btn">New Affirmation</button>
+      <button id="save" class="btn">Save to Favorites</button>
+      <a class="btn" href="../index.html">Home</a>
+    </div>
+
+    <h3 style="margin-top:24px">Your saved affirmations</h3>
+    <div id="saved"></div>
+  </main>
+
+  <script>
+    const affirmations = [
+      "I am worthy of love and respect.",
+      "I choose to focus on what I can control.",
+      "I am doing my best, and that is enough.",
+      "Every day I grow stronger and more resilient.",
+      "I deserve to take care of myself.",
+      "I am allowed to feel my emotions without judgment.",
+      "I trust myself to handle whatever comes my way.",
+      "I am proud of the progress I've made.",
+      "My feelings are valid and important.",
+      "I choose peace over worry.",
+      "I am more than my mistakes.",
+      "I have the power to create positive change.",
+      "I am grateful for this moment.",
+      "I release what I cannot change.",
+      "I am enough, just as I am.",
+      "I deserve rest and compassion.",
+      "I am learning and growing every day.",
+      "My challenges help me become stronger.",
+      "I choose kindness toward myself.",
+      "I am safe and supported."
+    ];
+
+    let current = null;
+    const KEY = 'mh_affirmations_v1';
+
+    function load(){ 
+      try{ return (window.MHStorage && window.MHStorage.get(KEY, [])) || []; }catch(e){ return []; } 
+    }
+    function saveList(list){ 
+      if(window.MHStorage){ window.MHStorage.set(KEY, list); }
+      else { localStorage.setItem(KEY, JSON.stringify(list)); }
+    }
+
+    function showRandom(){
+      current = affirmations[Math.floor(Math.random()*affirmations.length)];
+      document.getElementById('affirmation').textContent = current;
+    }
+
+    function renderSaved(){
+      const list = load();
+      const container = document.getElementById('saved');
+      container.innerHTML='';
+      if(list.length===0){ container.textContent='No saved affirmations yet.'; return; }
+      list.forEach((aff,i)=>{
+        const card = document.createElement('div');
+        card.className='card';
+        card.style.marginBottom='8px';
+        card.textContent = aff;
+        container.appendChild(card);
+      });
+    }
+
+    document.getElementById('next').addEventListener('click', showRandom);
+
+    document.getElementById('save').addEventListener('click',()=>{
+      if(!current) return alert('Generate an affirmation first.');
+      const list = load();
+      if(list.includes(current)) return alert('Already saved.');
+      list.push(current);
+      saveList(list);
+      renderSaved();
+    });
+
+    renderSaved();
+  </script>
+</body>
+</html>

@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Gratitude Journal — Mental Health Games</title>
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+  <main class="container game-root small">
+    <h1>Gratitude Journal</h1>
+    <p>Take a moment to note three things you're grateful for today. Research shows gratitude practice can boost wellbeing.</p>
+
+    <div style="margin:18px 0">
+      <label for="g1" style="display:block;margin-bottom:4px">1. I'm grateful for...</label>
+      <input id="g1" type="text" style="width:100%;padding:8px;border-radius:6px;border:1px solid #e6eef2" />
+      
+      <label for="g2" style="display:block;margin:12px 0 4px">2. I'm grateful for...</label>
+      <input id="g2" type="text" style="width:100%;padding:8px;border-radius:6px;border:1px solid #e6eef2" />
+      
+      <label for="g3" style="display:block;margin:12px 0 4px">3. I'm grateful for...</label>
+      <input id="g3" type="text" style="width:100%;padding:8px;border-radius:6px;border:1px solid #e6eef2" />
+    </div>
+
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <button id="save" class="btn">Save Today's Entry</button>
+      <a class="btn" href="../index.html">Home</a>
+    </div>
+
+    <h3 style="margin-top:24px">Past gratitude entries</h3>
+    <div id="history"></div>
+  </main>
+
+  <script>
+    const KEY = 'mh_gratitude_v1';
+    function load(){ 
+      try{ return (window.MHStorage && window.MHStorage.get(KEY, [])) || []; }catch(e){ return []; } 
+    }
+    function saveList(list){ 
+      if(window.MHStorage){ window.MHStorage.set(KEY, list); }
+      else { localStorage.setItem(KEY, JSON.stringify(list)); }
+    }
+
+    function render(){
+      const list = load();
+      const container = document.getElementById('history');
+      container.innerHTML='';
+      if(list.length===0){ container.textContent='No entries yet.'; return; }
+      list.slice().reverse().forEach(e=>{
+        const card = document.createElement('div');
+        card.className='card';
+        card.style.marginBottom='12px';
+        const date = document.createElement('div');
+        date.style.fontWeight='600';
+        date.style.marginBottom='8px';
+        date.textContent = new Date(e.t).toLocaleDateString();
+        card.appendChild(date);
+        e.items.forEach((item,i)=>{
+          const p = document.createElement('p');
+          p.style.margin='4px 0';
+          p.textContent = `${i+1}. ${item}`;
+          card.appendChild(p);
+        });
+        container.appendChild(card);
+      });
+    }
+
+    document.getElementById('save').addEventListener('click',()=>{
+      const items = [
+        document.getElementById('g1').value.trim(),
+        document.getElementById('g2').value.trim(),
+        document.getElementById('g3').value.trim()
+      ].filter(x=>x);
+      if(items.length===0) return alert('Please enter at least one thing you're grateful for.');
+      const list = load();
+      list.push({t:Date.now(), items});
+      saveList(list);
+      document.getElementById('g1').value='';
+      document.getElementById('g2').value='';
+      document.getElementById('g3').value='';
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>

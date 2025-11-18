@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Journaling — Mental Health Games</title>
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+  <main class="container game-root small">
+    <h1>Journaling</h1>
+    <p>Write briefly. Entries are stored locally on this device and never leave your browser.</p>
+
+    <label for="entry" class="sr-only">Journal entry</label>
+    <textarea id="entry" rows="6" style="width:100%;padding:12px;border-radius:8px;border:1px solid #e6eef2" aria-label="Journal entry"></textarea>
+
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <button id="save" class="btn">Save Entry</button>
+      <button id="export" class="btn">Export JSON</button>
+      <a class="btn" href="../index.html">Home</a>
+    </div>
+
+    <h3 style="margin-top:18px">Recent entries</h3>
+    <div id="entries" style="width:100%"></div>
+  </main>
+
+  <script>
+    // LocalStorage-backed journaling
+    const KEY = 'mh_journal_v1';
+    function load(){
+      try{ return (window.MHStorage && window.MHStorage.get(KEY, [])) || []; }catch(e){ return []; }
+    }
+    function saveList(list){
+      if(window.MHStorage){ window.MHStorage.set(KEY, list); }
+      else { localStorage.setItem(KEY, JSON.stringify(list)); }
+    }
+
+    function render(){
+      const entries = load();
+      const container = document.getElementById('entries');
+      container.innerHTML='';
+      if(entries.length===0){ container.textContent='No entries yet.'; return; }
+      entries.slice().reverse().forEach(e=>{
+        const card = document.createElement('div');
+        card.className='card';
+        card.style.marginBottom='8px';
+        const t = document.createElement('div'); t.textContent = e.text; t.style.whiteSpace='pre-wrap';
+        const meta = document.createElement('div'); meta.style.color='var(--muted)'; meta.style.fontSize='0.85rem'; meta.textContent = new Date(e.t).toLocaleString();
+        card.appendChild(t); card.appendChild(meta);
+        container.appendChild(card);
+      });
+    }
+
+    document.getElementById('save').addEventListener('click',()=>{
+      const txt = document.getElementById('entry').value.trim();
+      if(!txt) return alert('Write a short entry first.');
+      const list = load();
+      list.push({t:Date.now(), text:txt});
+      saveList(list);
+      document.getElementById('entry').value='';
+      render();
+    });
+
+    document.getElementById('export').addEventListener('click',()=>{
+      const list = load();
+      const blob = new Blob([JSON.stringify(list, null, 2)], {type:'application/json'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'journal.json'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+    });
+
+    render();
+  </script>
+</body>
+</html>

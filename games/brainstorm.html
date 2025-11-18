@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Brainstorm - Mental Health Games</title>
+    <link rel="stylesheet" href="../styles.css">
+    <style>
+        .game-container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .prompt-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 3rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            margin: 2rem 0;
+            text-align: center;
+        }
+
+        .prompt-card h2 {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        .prompt-text {
+            font-size: 1.5rem;
+            font-weight: 500;
+        }
+
+        .input-area {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            margin: 2rem 0;
+        }
+
+        .input-area textarea {
+            width: 100%;
+            min-height: 150px;
+            padding: 1rem;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-family: inherit;
+            resize: vertical;
+        }
+
+        .ideas-list {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            margin: 2rem 0;
+        }
+
+        .ideas-list h3 {
+            color: #667eea;
+            margin-bottom: 1rem;
+        }
+
+        .idea-item {
+            background: #f8f9fa;
+            padding: 1rem;
+            margin: 0.5rem 0;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 4px solid #667eea;
+        }
+
+        .idea-text {
+            flex: 1;
+        }
+
+        .idea-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .icon-btn {
+            background: transparent;
+            border: none;
+            font-size: 1.3rem;
+            cursor: pointer;
+            padding: 0.3rem 0.5rem;
+            transition: all 0.3s;
+        }
+
+        .icon-btn:hover {
+            transform: scale(1.2);
+        }
+
+        .timer {
+            font-size: 3rem;
+            font-weight: bold;
+            color: #667eea;
+            text-align: center;
+            margin: 1rem 0;
+        }
+
+        .timer.warning {
+            color: #ff6b6b;
+            animation: pulse 1s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .controls {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 2rem 0;
+        }
+
+        .btn {
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+        }
+
+        .category-selector {
+            text-align: center;
+            margin: 2rem 0;
+        }
+
+        .category-selector select {
+            padding: 0.8rem;
+            font-size: 1rem;
+            border-radius: 8px;
+            border: 2px solid #667eea;
+            background: white;
+            cursor: pointer;
+            min-width: 300px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin: 2rem 0;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: #666;
+            margin-top: 0.3rem;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        /* Tutorial Modal Styles */
+        .tutorial-modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.8);
+            overflow-y: auto;
+        }
+
+        .tutorial-modal.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        .tutorial-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            max-width: 700px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+            box-shadow: 0 10px 50px rgba(0,0,0,0.5);
+        }
+
+        .close-tutorial {
+            position: absolute;
+            right: 1rem;
+            top: 1rem;
+            font-size: 2rem;
+            cursor: pointer;
+            color: #999;
+            transition: color 0.3s;
+        }
+
+        .close-tutorial:hover {
+            color: #333;
+        }
+
+        .tutorial-content h2 {
+            color: #667eea;
+            margin-bottom: 1rem;
+        }
+
+        .tutorial-step {
+            margin: 1.5rem 0;
+            padding: 1rem;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .tutorial-step h3 {
+            color: #333;
+            margin-bottom: 0.5rem;
+        }
+
+        .step-number {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 30px;
+            height: 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 50%;
+            font-weight: bold;
+            margin-right: 0.5rem;
+        }
+
+        .benefit-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin: 1.5rem 0;
+        }
+
+        .benefit-box h4 {
+            margin-top: 0;
+        }
+
+        .quick-guide {
+            background: #fff9c4;
+            border-left: 4px solid #ffd600;
+            padding: 1rem;
+            border-radius: 5px;
+            margin: 1rem 0;
+        }
+
+        .quick-guide h4 {
+            color: #f57c00;
+            margin-top: 0;
+        }
+
+        .instructions {
+            background: #f8f9fa;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+        }
+
+        .instructions h3 {
+            color: #667eea;
+            margin-bottom: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>💡 Brainstorm</h1>
+        <p>Generate creative ideas and solutions</p>
+    </header>
+
+    <main>
+        <div class="game-container">
+            <div class="quick-guide">
+                <h4>⚡ Quick Start</h4>
+                <p><strong>1.</strong> Choose a category (Wellness, Coping, Goals, etc.)</p>
+                <p><strong>2.</strong> Read the creative prompt and think freely</p>
+                <p><strong>3.</strong> Type your ideas in the text area - no judgment!</p>
+                <p><strong>4.</strong> <a href="#" onclick="showTutorial(); return false;" style="color: #667eea; font-weight: bold;">View Full Tutorial →</a></p>
+            </div>
+
+            <div class="category-selector">
+                <label for="categorySelect"><strong>Choose Category:</strong></label>
+                <select id="categorySelect" onchange="changeCategory()">
+                    <option value="wellness">Mental Wellness</option>
+                    <option value="coping">Coping Strategies</option>
+                    <option value="goals">Personal Goals</option>
+                    <option value="gratitude">Gratitude</option>
+                    <option value="creativity">Creative Thinking</option>
+                    <option value="problem">Problem Solving</option>
+                </select>
+            </div>
+
+            <div class="stats">
+                <div class="stat-card">
+                    <div class="stat-value" id="ideasCount">0</div>
+                    <div class="stat-label">Ideas Generated</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="sessionCount">0</div>
+                    <div class="stat-label">Brainstorm Sessions</div>
+                </div>
+            </div>
+
+            <div class="prompt-card">
+                <h2>💭 Today's Prompt</h2>
+                <div class="prompt-text" id="promptText"></div>
+            </div>
+
+            <div class="timer hidden" id="timer">5:00</div>
+
+            <div class="input-area">
+                <textarea id="ideaInput" placeholder="Type your ideas here... (Press Ctrl+Enter to add)"></textarea>
+                <div style="margin-top: 1rem;">
+                    <button class="btn btn-success" onclick="addIdea()">➕ Add Idea</button>
+                    <button class="btn btn-primary" onclick="startTimer()">⏱️ Start 5-Min Timer</button>
+                </div>
+            </div>
+
+            <div class="ideas-list">
+                <h3>Your Ideas (<span id="ideaListCount">0</span>)</h3>
+                <div id="ideasContainer"></div>
+            </div>
+
+            <div class="controls">
+                <button class="btn btn-primary" onclick="newPrompt()">🔀 New Prompt</button>
+                <button class="btn btn-primary" onclick="exportIdeas()">📥 Export Ideas</button>
+                <button class="btn btn-primary" onclick="clearIdeas()">🗑️ Clear All</button>
+                <button class="btn btn-primary" onclick="showTutorial()">❓ How to Use</button>
+                <a href="../index.html" class="btn btn-primary">← Back to Home</a>
+            </div>
+        </div>
+    </main>
+
+    <!-- Tutorial Modal -->
+    <div class="tutorial-modal" id="tutorialModal">
+        <div class="tutorial-content">
+            <span class="close-tutorial" onclick="closeTutorial()">×</span>
+            <h2>💡 How to Use Brainstorm</h2>
+            
+            <div class="tutorial-step">
+                <h3>🎯 Purpose</h3>
+                <p>Brainstorm is a <strong>creative thinking tool</strong> to help you generate ideas, solutions, and insights about mental wellness, coping strategies, goals, and more!</p>
+            </div>
+
+            <div class="tutorial-step">
+                <h3><span class="step-number">1</span> Choose a Category</h3>
+                <p>Select from 6 categories:</p>
+                <p><strong>🧘 Mental Wellness:</strong> Self-care, mindfulness, peace</p>
+                <p><strong>🚫 Coping Strategies:</strong> Handle stress and anxiety</p>
+                <p><strong>🎯 Personal Goals:</strong> Dreams and aspirations</p>
+                <p><strong>🙏 Gratitude:</strong> Things you're thankful for</p>
+                <p><strong>🎨 Creative Thinking:</strong> Imagination and innovation</p>
+                <p><strong>🧩 Problem Solving:</strong> Find solutions to challenges</p>
+            </div>
+
+            <div class="tutorial-step">
+                <h3><span class="step-number">2</span> Read the Prompt</h3>
+                <p>Each category has multiple thought-provoking prompts like:</p>
+                <p>• "What are 10 ways you can improve your mental health this week?"</p>
+                <p>• "List activities that help you when feeling anxious"</p>
+                <p>• "What healthy coping strategies work best for you?"</p>
+                <p><strong>Don't like it?</strong> Click "New Prompt" for a different question!</p>
+            </div>
+
+            <div class="tutorial-step">
+                <h3><span class="step-number">3</span> Generate Ideas</h3>
+                <p><strong>Type Freely:</strong> Write whatever comes to mind in the text area</p>
+                <p><strong>No Judgment:</strong> All ideas are valid - don't filter yourself!</p>
+                <p><strong>Quantity Over Quality:</strong> More ideas = more possibilities</p>
+                <p><strong>Keyboard Shortcut:</strong> Press Ctrl+Enter to quickly add an idea</p>
+                <p><strong>Add Idea Button:</strong> Or click "+Add Idea" to save your thought</p>
+            </div>
+
+            <div class="tutorial-step">
+                <h3><span class="step-number">4</span> Use the Timer (Optional)</h3>
+                <p><strong>5-Minute Challenge:</strong> Click "Start 5-Min Timer"</p>
+                <p><strong>Rapid Brainstorming:</strong> Generate as many ideas as possible in 5 minutes</p>
+                <p><strong>Focus Mode:</strong> Timer helps you stay concentrated</p>
+                <p><strong>Warning Alert:</strong> Timer turns red in the last minute</p>
+                <p><strong>No Pressure:</strong> Timer is optional - brainstorm at your own pace!</p>
+            </div>
+
+            <div class="tutorial-step">
+                <h3><span class="step-number">5</span> Manage Your Ideas</h3>
+                <p><strong>View List:</strong> All ideas appear below in "Your Ideas" section</p>
+                <p><strong>Delete Ideas:</strong> Click 🗑️ trash icon to remove an idea</p>
+                <p><strong>Star Favorites:</strong> Click ⭐ to mark important ideas</p>
+                <p><strong>Export:</strong> Click "Export Ideas" to save as text file</p>
+                <p><strong>Clear All:</strong> Remove all ideas to start fresh</p>
+            </div>
+
+            <div class="tutorial-step">
+                <h3><span class="step-number">6</span> Track Your Progress</h3>
+                <p><strong>Ideas Generated:</strong> Total number of ideas you've created</p>
+                <p><strong>Brainstorm Sessions:</strong> How many times you've used this tool</p>
+                <p><strong>Current List Count:</strong> Ideas in your current session</p>
+            </div>
+
+            <div class="tutorial-step">
+                <h3>💡 Brainstorming Tips</h3>
+                <p><strong>Defer Judgment:</strong> Don't criticize ideas while generating them</p>
+                <p><strong>Wild Ideas Welcome:</strong> Crazy ideas can spark brilliant solutions</p>
+                <p><strong>Build on Others:</strong> Use one idea to inspire another</p>
+                <p><strong>Stay Focused:</strong> Stick to the prompt to go deeper</p>
+                <p><strong>Write Fast:</strong> Don't overthink - let ideas flow naturally</p>
+                <p><strong>Combine Ideas:</strong> Mix two ideas together for something new</p>
+                <p><strong>Ask "What if?":</strong> Push boundaries with hypothetical questions</p>
+            </div>
+
+            <div class="benefit-box">
+                <h4>🧠 Brain Benefits</h4>
+                <p><strong>✓ Creative Thinking:</strong> Exercise imagination and innovation</p>
+                <p><strong>✓ Problem-Solving Skills:</strong> Generate multiple solutions</p>
+                <p><strong>✓ Mental Flexibility:</strong> Think in new and different ways</p>
+                <p><strong>✓ Self-Awareness:</strong> Discover what matters to you</p>
+                <p><strong>✓ Stress Relief:</strong> Express thoughts and feelings freely</p>
+                <p><strong>✓ Goal Clarity:</strong> Clarify aspirations and next steps</p>
+                <p><strong>✓ Positive Focus:</strong> Direct attention to possibilities</p>
+            </div>
+
+            <div class="tutorial-step">
+                <h3>🎨 Creative Techniques</h3>
+                <p><strong>Mind Mapping:</strong> Branch out from central idea</p>
+                <p><strong>SCAMPER:</strong> Substitute, Combine, Adapt, Modify, Put to other uses, Eliminate, Reverse</p>
+                <p><strong>Random Word:</strong> Pick a random word and connect it to your prompt</p>
+                <p><strong>Opposite Thinking:</strong> What would you NOT do?</p>
+                <p><strong>Time Travel:</strong> How would past/future you solve this?</p>
+            </div>
+
+            <div class="tutorial-step">
+                <h3>💾 Export & Save</h3>
+                <p><strong>Text File:</strong> Click "Export Ideas" to download as .txt file</p>
+                <p><strong>Copy-Paste:</strong> Select ideas from the list and copy manually</p>
+                <p><strong>Journal:</strong> Transfer ideas to your personal journal</p>
+                <p><strong>Action Plan:</strong> Turn ideas into concrete steps</p>
+            </div>
+
+            <button class="btn btn-primary" onclick="closeTutorial()" style="margin-top: 1rem; width: 100%;">Got it! Let's Brainstorm</button>
+        </div>
+    </div>
+
+    <script src="../app.js"></script>
+    <script>
+        function showTutorial() {
+            document.getElementById('tutorialModal').classList.add('show');
+        }
+
+        function closeTutorial() {
+            document.getElementById('tutorialModal').classList.remove('show');
+        }
+
+        const prompts = {
+            wellness: [
+                "What are 10 ways you can improve your mental health this week?",
+                "List activities that make you feel calm and peaceful",
+                "What are your favorite self-care practices?",
+                "How can you create better boundaries in your life?",
+                "What brings you joy on difficult days?",
+                "List ways to practice mindfulness in daily life"
+            ],
+            coping: [
+                "What healthy coping strategies work best for you?",
+                "How do you handle stress in positive ways?",
+                "List activities that help you when feeling anxious",
+                "What can you do when feeling overwhelmed?",
+                "How can you support yourself during tough times?",
+                "What grounding techniques help you most?"
+            ],
+            goals: [
+                "What are your mental health goals for this month?",
+                "List 10 things you want to achieve this year",
+                "What small steps can you take toward your dreams?",
+                "How can you grow as a person?",
+                "What habits do you want to build?",
+                "What would make you proud of yourself?"
+            ],
+            gratitude: [
+                "List 20 things you're grateful for today",
+                "Who are the people you appreciate in your life?",
+                "What positive experiences have you had recently?",
+                "What small things brought you joy this week?",
+                "What are you thankful for about yourself?",
+                "List blessings you often take for granted"
+            ],
+            creativity: [
+                "Brainstorm 20 creative ways to relax",
+                "List unusual hobbies you'd like to try",
+                "What would you create if time and money were unlimited?",
+                "Invent 10 new self-care rituals",
+                "How many ways can you use nature for wellness?",
+                "List creative ways to express emotions"
+            ],
+            problem: [
+                "How can you overcome your current challenges?",
+                "List different perspectives on a problem you're facing",
+                "What resources do you have to solve this?",
+                "Brainstorm unconventional solutions to a challenge",
+                "What would you advise a friend in your situation?",
+                "How can you turn obstacles into opportunities?"
+            ]
+        };
+
+        let currentCategory = 'wellness';
+        let currentIdeas = [];
+        let totalIdeas = 0;
+        let sessions = 0;
+        let timerInterval = null;
+        let timeRemaining = 300;
+
+        function loadPrompt() {
+            const categoryPrompts = prompts[currentCategory];
+            const randomPrompt = categoryPrompts[Math.floor(Math.random() * categoryPrompts.length)];
+            document.getElementById('promptText').textContent = randomPrompt;
+        }
+
+        function addIdea() {
+            const input = document.getElementById('ideaInput');
+            const idea = input.value.trim();
+
+            if (!idea) {
+                alert('Please enter an idea first!');
+                return;
+            }
+
+            currentIdeas.push({
+                text: idea,
+                timestamp: new Date().toISOString(),
+                liked: false
+            });
+
+            totalIdeas++;
+            input.value = '';
+            renderIdeas();
+            updateStats();
+        }
+
+        function renderIdeas() {
+            const container = document.getElementById('ideasContainer');
+            
+            if (currentIdeas.length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: #999;">No ideas yet. Start brainstorming!</p>';
+                document.getElementById('ideaListCount').textContent = '0';
+                return;
+            }
+
+            container.innerHTML = currentIdeas.map((idea, index) => `
+                <div class="idea-item">
+                    <div class="idea-text">${idea.text}</div>
+                    <div class="idea-actions">
+                        <button class="icon-btn" onclick="toggleLike(${index})" title="Like">
+                            ${idea.liked ? '❤️' : '🤍'}
+                        </button>
+                        <button class="icon-btn" onclick="deleteIdea(${index})" title="Delete">
+                            🗑️
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+
+            document.getElementById('ideaListCount').textContent = currentIdeas.length;
+        }
+
+        function toggleLike(index) {
+            currentIdeas[index].liked = !currentIdeas[index].liked;
+            renderIdeas();
+        }
+
+        function deleteIdea(index) {
+            if (confirm('Delete this idea?')) {
+                currentIdeas.splice(index, 1);
+                renderIdeas();
+                updateStats();
+            }
+        }
+
+        function clearIdeas() {
+            if (currentIdeas.length === 0) return;
+            
+            if (confirm('Clear all ideas? This cannot be undone.')) {
+                currentIdeas = [];
+                renderIdeas();
+                updateStats();
+            }
+        }
+
+        function exportIdeas() {
+            if (currentIdeas.length === 0) {
+                alert('No ideas to export!');
+                return;
+            }
+
+            const data = {
+                prompt: document.getElementById('promptText').textContent,
+                category: currentCategory,
+                ideas: currentIdeas,
+                exportDate: new Date().toISOString()
+            };
+
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `brainstorm-${currentCategory}-${Date.now()}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function newPrompt() {
+            if (currentIdeas.length > 0) {
+                if (!confirm('Start new prompt? Current ideas will be cleared.')) {
+                    return;
+                }
+            }
+
+            if (currentIdeas.length > 0) {
+                sessions++;
+            }
+
+            currentIdeas = [];
+            loadPrompt();
+            renderIdeas();
+            updateStats();
+            stopTimer();
+        }
+
+        function changeCategory() {
+            currentCategory = document.getElementById('categorySelect').value;
+            newPrompt();
+        }
+
+        function startTimer() {
+            if (timerInterval) {
+                stopTimer();
+                return;
+            }
+
+            timeRemaining = 300; // 5 minutes
+            document.getElementById('timer').classList.remove('hidden');
+            updateTimerDisplay();
+
+            timerInterval = setInterval(() => {
+                timeRemaining--;
+                updateTimerDisplay();
+
+                if (timeRemaining <= 30) {
+                    document.getElementById('timer').classList.add('warning');
+                }
+
+                if (timeRemaining <= 0) {
+                    stopTimer();
+                    alert('⏰ Time\'s up! Great brainstorming session!');
+                }
+            }, 1000);
+        }
+
+        function stopTimer() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+            document.getElementById('timer').classList.add('hidden');
+            document.getElementById('timer').classList.remove('warning');
+        }
+
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timeRemaining / 60);
+            const seconds = timeRemaining % 60;
+            document.getElementById('timer').textContent = 
+                `${minutes}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        function updateStats() {
+            document.getElementById('ideasCount').textContent = totalIdeas;
+            document.getElementById('sessionCount').textContent = sessions;
+        }
+
+        // Keyboard shortcut for adding ideas
+        document.getElementById('ideaInput').addEventListener('keydown', (e) => {
+            if (e.ctrlKey && e.key === 'Enter') {
+                addIdea();
+            }
+        });
+
+        // Initialize
+        loadPrompt();
+        renderIdeas();
+        updateStats();
+    </script>
+</body>
+</html>

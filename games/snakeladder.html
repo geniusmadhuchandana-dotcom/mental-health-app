@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Snake and Ladders - Mental Health Games</title>
+    <link rel="stylesheet" href="../styles.css">
+    <style>
+        .game-container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .board {
+            display: grid;
+            grid-template-columns: repeat(10, 1fr);
+            gap: 2px;
+            background: white;
+            padding: 1rem;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin: 2rem auto;
+            max-width: 600px;
+        }
+
+        .cell {
+            aspect-ratio: 1;
+            border: 2px solid #667eea;
+            border-radius: 5px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            position: relative;
+            background: #f8f9fa;
+        }
+
+        .cell-number {
+            font-size: 0.8rem;
+            color: #666;
+        }
+
+        .cell.snake {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+            color: white;
+        }
+
+        .cell.ladder {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+        }
+
+        .cell.start {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        .cell.end {
+            background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
+            color: #333;
+        }
+
+        .player {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            border: 2px solid white;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+        }
+
+        .player1 {
+            background: #ff4444;
+            top: 5px;
+            left: 5px;
+        }
+
+        .player2 {
+            background: #44ff44;
+            top: 5px;
+            right: 5px;
+        }
+
+        .dice-container {
+            text-align: center;
+            margin: 2rem 0;
+        }
+
+        .dice {
+            display: inline-block;
+            width: 80px;
+            height: 80px;
+            background: white;
+            border: 3px solid #667eea;
+            border-radius: 10px;
+            font-size: 3rem;
+            line-height: 74px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            user-select: none;
+        }
+
+        .dice:hover {
+            transform: scale(1.1);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .dice.rolling {
+            animation: roll 0.5s ease-in-out;
+        }
+
+        @keyframes roll {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(90deg); }
+            50% { transform: rotate(180deg); }
+            75% { transform: rotate(270deg); }
+        }
+
+        .controls {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 2rem 0;
+        }
+
+        .btn {
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+        }
+
+        .status {
+            text-align: center;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #667eea;
+            margin: 1rem 0;
+        }
+
+        .legend {
+            display: flex;
+            gap: 2rem;
+            justify-content: center;
+            margin: 1rem 0;
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .legend-box {
+            width: 30px;
+            height: 30px;
+            border-radius: 5px;
+        }
+
+        .message-box {
+            background: #d4edda;
+            border-left: 4px solid #28a745;
+            padding: 1rem;
+            border-radius: 5px;
+            margin: 1rem 0;
+            text-align: center;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        /* Tutorial Modal Styles */
+        .tutorial-modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.8);
+            overflow-y: auto;
+        }
+
+        .tutorial-modal.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        .tutorial-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            max-width: 700px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+            box-shadow: 0 10px 50px rgba(0,0,0,0.5);
+        }
+
+        .close-tutorial {
+            position: absolute;
+            right: 1rem;
+            top: 1rem;
+            font-size: 2rem;
+            cursor: pointer;
+            color: #999;
+            transition: color 0.3s;
+        }
+
+        .close-tutorial:hover {
+            color: #333;
+        }
+
+        .tutorial-content h2 {
+            color: #667eea;
+            margin-bottom: 1rem;
+        }
+
+        .tutorial-step {
+            margin: 1.5rem 0;
+            padding: 1rem;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .tutorial-step h3 {
+            color: #333;
+            margin-bottom: 0.5rem;
+        }
+
+        .step-number {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 30px;
+            height: 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 50%;
+            font-weight: bold;
+            margin-right: 0.5rem;
+        }
+
+        .benefit-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin: 1.5rem 0;
+        }
+
+        .benefit-box h4 {
+            margin-top: 0;
+        }
+
+        .quick-guide {
+            background: #fff9c4;
+            border-left: 4px solid #ffd600;
+            padding: 1rem;
+            border-radius: 5px;
+            margin: 1rem 0;
+        }
+
+        .quick-guide h4 {
+            color: #f57c00;
+            margin-top: 0;
+        }
+
+        .instructions {
+            background: #f8f9fa;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+        }
+
+        .instructions h3 {
+            color: #667eea;
+            margin-bottom: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>🐍🪜 Snake and Ladders</h1>
+        <p>Roll the dice and climb to victory!</p>
+    </header>
+
+    <main>
+        <div class="game-container">
+            <div class="quick-guide">
+                <h4>⚡ Quick Start</h4>
+                <p><strong>1.</strong> Click the dice to roll (1-6)</p>
+                <p><strong>2.</strong> Your piece moves forward by the number rolled</p>
+                <p><strong>3.</strong> Ladders 🪜 move you UP, snakes 🐍 move you DOWN</p>
+                <p><strong>4.</strong> <a href="#" onclick="showTutorial(); return false;" style="color: #667eea; font-weight: bold;">View Full Tutorial →</a></p>
+            </div>
+
+            <div class="legend">
+                <div class="legend-item">
+                    <div class="legend-box" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);"></div>
+                    <span>Ladder (Move Up!)</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-box" style="background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);"></div>
+                    <span>Snake (Move Down!)</span>
+                </div>
+            </div>
+
+            <div class="status">
+                Current Player: <span id="currentPlayer">Player 1 🔴</span><br>
+                Position: <span id="position">1</span>
+            </div>
+
+            <div class="board" id="board"></div>
+
+            <div class="dice-container">
+                <div class="dice" id="dice" onclick="rollDice()">🎲</div>
+                <div style="margin-top: 1rem; font-size: 1.1rem; font-weight: bold;">
+                    Click to Roll!
+                </div>
+            </div>
+
+            <div class="message-box hidden" id="message"></div>
+
+            <div class="controls">
+                <button class="btn btn-primary" onclick="resetGame()">🔄 New Game</button>
+                <button class="btn btn-primary" onclick="showTutorial()">❓ How to Play</button>
+                <a href="../index.html" class="btn btn-primary">← Back to Home</a>
+            </div>
+        </div>
+    </main>
+
+    <!-- Tutorial Modal -->
+    <div class="tutorial-modal" id="tutorialModal">
+        <div class="tutorial-content">
+            <span class="close-tutorial" onclick="closeTutorial()">×</span>
+            <h2>🐍🪜 How to Play Snake and Ladders</h2>
+            
+            <div class="tutorial-step">
+                <h3>🎯 Objective</h3>
+                <p>Be the <strong>first player</strong> to reach square 100 by rolling the dice and climbing ladders while avoiding snakes!</p>
+            </div>
+
+            <div class="tutorial-step">
+                <h3><span class="step-number">1</span> The Game Board</h3>
+                <p><strong>100 Squares:</strong> Numbered 1 to 100 in a winding path</p>
+                <p><strong>🏳️ Start (Square 1):</strong> Pink square where both players begin</p>
+                <p><strong>🏆 Finish (Square 100):</strong> Golden square - first to reach wins!</p>
+                <p><strong>🪜 Blue Squares:</strong> Ladders - climb up when you land here!</p>
+                <p><strong>🐍 Red Squares:</strong> Snakes - slide down when you land here!</p>
+            </div>
+
+            <div class="tutorial-step">
+                <h3><span class="step-number">2</span> The Players</h3>
+                <p><strong>🔴 Player 1 (Red):</strong> You control this player</p>
+                <p><strong>🟢 Player 2 (Green):</strong> Computer opponent</p>
+                <p><strong>Starting Position:</strong> Both start at square 1</p>
+                <p><strong>Turn Order:</strong> Player 1 goes first, then alternates</p>
+            </div>
+
+            <div class="tutorial-step">
+                <h3><span class="step-number">3</span> Rolling the Dice</h3>
+                <p><strong>Click the Dice:</strong> 🎲 Click the dice icon to roll</p>
+                <p><strong>Random Number:</strong> Get a number from 1 to 6</p>
+                <p><strong>Move Forward:</strong> Your piece automatically moves that many squares</p>
+                <p><strong>Take Turns:</strong> After you roll, the AI automatically takes its turn</p>
+            </div>
+
+            <div class="tutorial-step">
+                <h3><span class="step-number">4</span> Ladders - Good Luck!</h3>
+                <p><strong>🪜 What They Do:</strong> Shortcut to higher squares</p>
+                <p><strong>When You Land:</strong> Automatically climb to the top of the ladder</p>
+                <p><strong>Example:</strong> Land on square 4 → Climb up to square 14!</p>
+                <p><strong>Big Boost:</strong> Some ladders go up 20-40 squares!</p>
+                <p><strong>Strategy:</strong> Try to land on ladder squares when possible</p>
+            </div>
+
+            <div class="tutorial-step">
+                <h3><span class="step-number">5</span> Snakes - Bad Luck!</h3>
+                <p><strong>🐍 What They Do:</strong> Send you backward</p>
+                <p><strong>When You Land:</strong> Automatically slide down to the snake's tail</p>
+                <p><strong>Example:</strong> Land on square 99 → Slide down to square 78!</p>
+                <p><strong>Setback:</strong> Can lose lots of progress - avoid if possible!</p>
+                <p><strong>Stay Positive:</strong> It's all luck - you might climb right back up!</p>
+            </div>
+
+            <div class="tutorial-step">
+                <h3><span class="step-number">6</span> Winning the Game</h3>
+                <p><strong>Goal:</strong> Reach exactly square 100</p>
+                <p><strong>Exact Roll:</strong> Must roll the EXACT number to land on 100</p>
+                <p><strong>Example:</strong> If you're on 97, you need to roll a 3</p>
+                <p><strong>Overshoot:</strong> If you roll too high, you stay where you are</p>
+                <p><strong>Victory:</strong> First to land on 100 wins the game!</p>
+            </div>
+
+            <div class="tutorial-step">
+                <h3>💡 Tips & Strategy</h3>
+                <p><strong>It's All Luck:</strong> No skill involved - just roll and hope!</p>
+                <p><strong>Watch Snakes:</strong> Near the end, big snakes can send you way back</p>
+                <p><strong>Ladder Power:</strong> One good ladder can put you far ahead</p>
+                <p><strong>Stay Patient:</strong> Game can swing quickly - don't give up!</p>
+                <p><strong>Have Fun:</strong> Enjoy the ups and downs - it's unpredictable!</p>
+                <p><strong>Play Again:</strong> Quick games - try multiple rounds</p>
+            </div>
+
+            <div class="benefit-box">
+                <h4>🧠 Brain Benefits</h4>
+                <p><strong>✓ Emotional Resilience:</strong> Practice handling setbacks (snakes) gracefully</p>
+                <p><strong>✓ Patience:</strong> Wait for good dice rolls without frustration</p>
+                <p><strong>✓ Counting Skills:</strong> Track positions and calculate moves</p>
+                <p><strong>✓ Acceptance:</strong> Learn to accept outcomes you can't control</p>
+                <p><strong>✓ Optimism:</strong> Stay hopeful even after sliding down snakes</p>
+                <p><strong>✓ Gratitude:</strong> Appreciate lucky ladder climbs</p>
+                <p><strong>✓ Mindfulness:</strong> Stay present and enjoy the journey</p>
+            </div>
+
+            <div class="tutorial-step">
+                <h3>🎮 Game Controls</h3>
+                <p><strong>Dice:</strong> Click to roll and move</p>
+                <p><strong>Current Player:</strong> Shows whose turn it is (🔴 or 🟢)</p>
+                <p><strong>Position:</strong> Displays current square number</p>
+                <p><strong>New Game:</strong> Reset board to start over</p>
+                <p><strong>Auto-Move:</strong> Pieces move automatically after rolling</p>
+                <p><strong>Messages:</strong> Pop-ups tell you about ladders/snakes/wins</p>
+            </div>
+
+            <div class="tutorial-step">
+                <h3>📍 Snake & Ladder Locations</h3>
+                <p><strong>Ladders 🪜 (Going Up):</strong></p>
+                <p>4→14, 9→31, 20→38, 28→84, 40→59, 51→67, 63→81, 71→91</p>
+                <p><strong>Snakes 🐍 (Going Down):</strong></p>
+                <p>17→7, 54→34, 62→19, 64→60, 87→24, 93→73, 95→75, 99→78</p>
+            </div>
+
+            <button class="btn btn-primary" onclick="closeTutorial()" style="margin-top: 1rem; width: 100%;">Got it! Let's Play</button>
+        </div>
+    </div>
+
+    <script src="../app.js"></script>
+    <script>
+        function showTutorial() {
+            document.getElementById('tutorialModal').classList.add('show');
+        }
+
+        function closeTutorial() {
+            document.getElementById('tutorialModal').classList.remove('show');
+        }
+
+        const snakesAndLadders = {
+            // Ladders (from -> to)
+            4: 14, 9: 31, 20: 38, 28: 84, 40: 59, 51: 67, 63: 81, 71: 91,
+            // Snakes (from -> to)
+            17: 7, 54: 34, 62: 19, 64: 60, 87: 24, 93: 73, 95: 75, 99: 78
+        };
+
+        let players = [
+            {position: 1, name: 'Player 1', color: 'player1'},
+            {position: 1, name: 'Player 2', color: 'player2'}
+        ];
+        let currentPlayerIndex = 0;
+        let gameOver = false;
+
+        function initBoard() {
+            const board = document.getElementById('board');
+            board.innerHTML = '';
+
+            for (let i = 100; i >= 1; i--) {
+                const cell = document.createElement('div');
+                cell.className = 'cell';
+                cell.dataset.position = i;
+
+                // Determine row for snake pattern
+                const row = Math.floor((100 - i) / 10);
+                const col = (100 - i) % 10;
+                const actualNum = row % 2 === 0 ? 
+                    (100 - row * 10 - col) : 
+                    (91 - row * 10 + col);
+
+                cell.dataset.position = actualNum;
+
+                if (actualNum === 1) cell.classList.add('start');
+                if (actualNum === 100) cell.classList.add('end');
+                
+                if (snakesAndLadders[actualNum]) {
+                    const dest = snakesAndLadders[actualNum];
+                    if (dest > actualNum) {
+                        cell.classList.add('ladder');
+                        cell.innerHTML = `<div class="cell-number">${actualNum}</div><div>🪜→${dest}</div>`;
+                    } else {
+                        cell.classList.add('snake');
+                        cell.innerHTML = `<div class="cell-number">${actualNum}</div><div>🐍→${dest}</div>`;
+                    }
+                } else {
+                    cell.innerHTML = `<div class="cell-number">${actualNum}</div>`;
+                }
+
+                board.appendChild(cell);
+            }
+
+            updateBoard();
+        }
+
+        function updateBoard() {
+            // Remove all player tokens
+            document.querySelectorAll('.player').forEach(p => p.remove());
+
+            // Add current player tokens
+            players.forEach(player => {
+                const cell = document.querySelector(`[data-position="${player.position}"]`);
+                if (cell) {
+                    const token = document.createElement('div');
+                    token.className = `player ${player.color}`;
+                    cell.appendChild(token);
+                }
+            });
+        }
+
+        function rollDice() {
+            if (gameOver) return;
+
+            const diceElement = document.getElementById('dice');
+            diceElement.classList.add('rolling');
+
+            setTimeout(() => {
+                const roll = Math.floor(Math.random() * 6) + 1;
+                diceElement.textContent = roll;
+                diceElement.classList.remove('rolling');
+
+                movePlayer(roll);
+            }, 500);
+        }
+
+        function movePlayer(steps) {
+            const player = players[currentPlayerIndex];
+            let newPosition = player.position + steps;
+
+            if (newPosition > 100) {
+                showMessage(`Need exactly ${100 - player.position} to win!`);
+                nextPlayer();
+                return;
+            }
+
+            player.position = newPosition;
+            updateBoard();
+
+            setTimeout(() => {
+                // Check for snake or ladder
+                if (snakesAndLadders[player.position]) {
+                    const dest = snakesAndLadders[player.position];
+                    if (dest > player.position) {
+                        showMessage(`🪜 Ladder! Climb from ${player.position} to ${dest}!`);
+                    } else {
+                        showMessage(`🐍 Snake! Slide from ${player.position} to ${dest}!`);
+                    }
+                    
+                    setTimeout(() => {
+                        player.position = dest;
+                        updateBoard();
+                        updateStatus();
+                        checkWin();
+                    }, 1500);
+                } else {
+                    checkWin();
+                }
+
+                updateStatus();
+            }, 300);
+        }
+
+        function checkWin() {
+            const player = players[currentPlayerIndex];
+            if (player.position === 100) {
+                gameOver = true;
+                showMessage(`🎉 ${player.name} wins! 🎉`);
+            } else {
+                nextPlayer();
+            }
+        }
+
+        function nextPlayer() {
+            currentPlayerIndex = (currentPlayerIndex + 1) % players.length;
+            updateStatus();
+        }
+
+        function updateStatus() {
+            const player = players[currentPlayerIndex];
+            document.getElementById('currentPlayer').textContent = 
+                `${player.name} ${player.color === 'player1' ? '🔴' : '🟢'}`;
+            document.getElementById('position').textContent = player.position;
+        }
+
+        function showMessage(text) {
+            const msgBox = document.getElementById('message');
+            msgBox.textContent = text;
+            msgBox.classList.remove('hidden');
+
+            setTimeout(() => {
+                if (!gameOver) {
+                    msgBox.classList.add('hidden');
+                }
+            }, 2000);
+        }
+
+        function resetGame() {
+            players = [
+                {position: 1, name: 'Player 1', color: 'player1'},
+                {position: 1, name: 'Player 2', color: 'player2'}
+            ];
+            currentPlayerIndex = 0;
+            gameOver = false;
+            document.getElementById('dice').textContent = '🎲';
+            document.getElementById('message').classList.add('hidden');
+            initBoard();
+            updateStatus();
+        }
+
+        // Initialize
+        initBoard();
+        updateStatus();
+    </script>
+</body>
+</html>
